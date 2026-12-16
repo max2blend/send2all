@@ -45,13 +45,25 @@ async def run_tests() -> None:
             "device_name": "Test-PC",
         })
 
-        server = Send2AllServer(cfg)
+        server = Send2AllServer(cfg, enable_discovery=True, discovery_port=53398)
         runner = web.AppRunner(server.app)
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", 0)
         await site.start()
+        server.start_discovery()
         port = site._server.sockets[0].getsockname()[1]  # type: ignore[union-attr]
         base = f"http://127.0.0.1:{port}"
+
+        # Spawn a second genuine Send2All peer on the same discovery UDP port to test auto-discovery!
+        cfg_peer = ConfigManager(path=tmp_path / "config_peer.json")
+        cfg_peer.update({
+            "save_dir": str(tmp_path / "PeerPhotos"),
+            "pin_enabled": False,
+            "device_name": "Laptop-DongNghiep",
+            "port": 53319,
+        })
+        peer_server = Send2AllServer(cfg_peer, enable_discovery=True, discovery_port=53398)
+        peer_server.start_discovery()
 
         try:
             async with ClientSession() as client:
@@ -60,7 +72,7 @@ async def run_tests() -> None:
                     assert r.status == 200
                     info = await r.json()
                     assert info["app"] == "Send2All"
-                    assert info["version"] == "2.0.0"
+                    assert info["version"] == "2.1.0"
                     assert info["pin_enabled"] is True
                     assert "pin_code" not in info  # Never leak PIN publicly!
 
@@ -165,14 +177,31 @@ async def run_tests() -> None:
                     assert adm["sessions"][0]["device_name"] == "iPhone Test"
                     assert adm["sessions"][0]["files_uploaded"] == 2
 
-                # 10. Instant disconnect from phone revokes session immediately
+                # 10. Real UDP LAN Discovery finds the 2nd Send2All PC!
+                async with client.post(f"{base}/api/peers/scan") as r:
+                    assert r.status == 200
+                    scan_data = await r.json()
+                    peer_names = [p["device_name"] for p in scan_data["peers"]]
+                    assert "Laptop-DongNghiep" in peer_names, f"Expected Laptop-DongNghiep in {peer_names}"
+
+                # Stop 2nd peer cleanly -> BYE removes it from peer list
+                peer_server.stop_discovery()
+                await asyncio.sleep(0.2)
+                async with client.get(f"{base}/api/peers") as r:
+                    assert r.status == 200
+                    after_bye = await r.json()
+                    assert all(p["device_name"] != "Laptop-DongNghiep" for p in after_bye["peers"])
+
+                # 11. Instant disconnect from phone revokes session immediately
                 async with client.post(f"{base}/api/auth/disconnect", headers=headers) as r:
                     assert r.status == 200
                 async with client.get(f"{base}/api/auth/status", headers=headers) as r:
                     assert r.status == 401
 
-                print("ALL 10 END-TO-END TESTS PASSED 100%!")
+                print("ALL 11 END-TO-END TESTS (INCLUDING UDP LAN DISCOVERY) PASSED 100%!")
         finally:
+            peer_server.stop_discovery()
+            server.stop_discovery()
             await runner.cleanup()
 
 

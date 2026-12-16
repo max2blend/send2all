@@ -1,41 +1,38 @@
-# Send2All Web Hub v2.0.0
+# Send2All Web Hub v2.1.0
 
-Ứng dụng truyền ảnh, video và tệp **2 chiều qua mạng Wi-Fi nội bộ (LAN)** giữa **iPhone / Android (PWA)** và **Windows PC**, hỗ trợ **Dòng thời gian Năm - Tháng (Timeline)**, **tự động chia thư mục `YYYY-MM` theo ngày chụp thật** và **không bao giờ hết hạn chứng chỉ 7 ngày trên iOS**.
+Ứng dụng cài đặt trên Windows PC kết hợp **PWA trên iPhone / Android** và **Tự động quét mạng Wi-Fi (LAN Auto-Discovery)** — truyền ảnh, video và tệp **2 chiều** theo **Dòng thời gian Năm - Tháng**, tự chia thư mục `YYYY-MM` theo ngày chụp thật và **không bao giờ hết hạn chứng chỉ 7 ngày trên iOS**.
 
 ---
 
 ## Tính năng chính
 
-1. **PWA trên iPhone & Android — Không cần cài IPA / Không hết hạn 7 ngày:**
-   - Mở trực tiếp bằng Safari (iOS) hoặc Chrome (Android), bấm **Thêm vào màn hình chính** để có biểu tượng Send2All toàn màn hình như ứng dụng thật.
-   - Trạng thái `ONLINE` / `OFFLINE` thật 100%, không dùng dữ liệu giả.
-   - Ghép đôi 1 lần bằng **mã PIN do bạn tự đặt trên PC** (hoặc tắt PIN trong Wi-Fi nhà), kèm **nút Ngắt kết nối ngay trên điện thoại**.
+1. **Bộ cài đặt Windows chính quy (`Send2All-v2.1.0-Setup.exe`) & Gỡ cài đặt sạch:**
+   - Cài đặt nhanh lên bất kỳ máy tính Windows nào, tự tạo **Shortcut `Send2All` ngoài Desktop & Start Menu** và tự động mở tường lửa Windows (TCP `53317` / UDP `53318`) để dùng ngay trong Wi-Fi.
+   - Bấm đúp biểu tượng `Send2All` để khởi chạy (nếu đang chạy sẵn sẽ tự mở ngay Bảng điều khiển, không lỗi trùng cổng).
+   - Hỗ trợ **Gỡ cài đặt (Uninstall)** hoàn chỉnh qua Windows *Settings ➔ Apps* hoặc *Control Panel*, tự đóng tiến trình và dọn sạch quy tắc tường lửa.
 
-2. **Tự động chia thư mục Năm - Tháng chụp (`YYYY-MM`) trên PC:**
-   - Bạn tự chọn bất kỳ thư mục gốc nào trên PC (có nút mở hộp thoại chọn thư mục Windows trực tiếp).
-   - Khi nhận ảnh/video, Send2All đọc ngày chụp thật từ **EXIF (`DateTimeOriginal`)** của ảnh (JPEG/PNG/WebP/HEIC) hoặc metadata `mvhd` của video (`.MOV`/`.MP4`) và tự lưu gọn vào `<Thư mục của bạn>\YYYY-MM\`, giữ nguyên mốc thời gian chụp gốc.
+2. **Tự động quét & chia sẻ giữa mọi máy Send2All trong cùng mạng Wi-Fi (UDP 53318):**
+   - Cài Send2All trên nhiều máy tính cùng mạng Wi-Fi ➔ bấm **"Quét mạng Wi-Fi"** để tự động phát hiện tất cả các máy đang bật.
+   - Bấm **"Gửi / Mở kho"** trên bất kỳ máy nào tìm thấy để kéo thả gửi tệp trực tiếp PC ➔ PC hoặc tải tệp từ máy kia (có bảo vệ bằng mã PIN riêng của từng máy).
+   - Ngay trên điện thoại (PWA) cũng có thể quét và chuyển nhanh giữa các máy PC trong Wi-Fi.
 
-3. **Dòng thời gian 2 chiều & 1 chạm chọn cả tháng:**
-   - **Điện thoại ➔ PC (Smart Staging Timeline):** Đọc ngày chụp thật ngay trên điện thoại trước khi gửi, nhóm theo **Năm - Tháng**, thanh lọc chip theo tháng, **1 chạm chọn cả tháng**, tự đối chiếu với PC để lọc bỏ ảnh đã sao lưu trước đó (chống gửi trùng), gửi tuần tự chống tràn RAM Safari.
-   - **PC ➔ Điện thoại (PC Timeline):** Duyệt toàn bộ kho ảnh/video trên PC theo Dòng thời gian Năm - Tháng với thumbnail nhẹ, **1 chạm chọn cả tháng**, xem trực tiếp hoặc tải gọn thành 1 file `.zip`.
+3. **PWA trên iPhone & Android — Không cần cài IPA / Không hết hạn 7 ngày:**
+   - Mở địa chỉ LAN bằng Safari (iOS) hoặc Chrome (Android) ➔ bấm **Thêm vào màn hình chính** để dùng toàn màn hình với biểu tượng Send2All vĩnh viễn.
+   - Ghép đôi 1 lần bằng **mã PIN do bạn tự đặt trên PC** (hoặc tắt PIN), kèm **nút Ngắt kết nối ngay trên điện thoại**.
 
-4. **Tích hợp sẵn API cho Apple Phím tắt (Shortcuts) trên iOS:**
-   - Endpoint riêng `/api/shortcut/upload` xác thực bằng mã PIN của bạn (`X-Send2All-Pin`), cho phép tạo Phím tắt Apple tự lọc ảnh cả 1 tháng (và xuất kèm video Live Photo `.MOV`) bắn thẳng vào thư mục `YYYY-MM` trên PC.
+4. **Tự động chia thư mục Năm - Tháng (`YYYY-MM`) & Dòng thời gian 2 chiều:**
+   - Tự đọc ngày chụp thật từ EXIF (`DateTimeOriginal`) / metadata video (`.MOV`/`.MP4`) và lưu gọn vào `<Thư mục bạn chỉ định>\YYYY-MM\`.
+   - **Điện thoại ➔ PC:** Dòng thời gian Năm - Tháng, thanh chip lọc tháng, **1 chạm chọn cả tháng**, tự lọc bỏ ảnh đã có trên PC (chống gửi trùng).
+   - **PC ➔ Điện thoại:** Duyệt kho PC theo Năm - Tháng với thumbnail nhẹ, **1 chạm chọn cả tháng**, tải lẻ hoặc tải gọn thành 1 file `.zip`.
+   - Tích hợp sẵn API `/api/shortcut/upload` cho **Apple Phím tắt (Shortcuts)** trên iOS.
 
 ---
 
-## Cách chạy nhanh trên Windows PC
+## Chạy từ mã nguồn & Đóng gói bộ cài
 
-### Cách 1: Chạy trực tiếp file `.exe` (Không cần cài Python)
-Tải và chạy `Send2All-v2.0.0-Windows.exe`. Bảng điều khiển PC sẽ tự mở tại `http://127.0.0.1:53317/pc`.
-
-### Cách 2: Chạy từ mã nguồn Python
 ```powershell
-pip install -r requirements.txt
-python run.py
+pip install -r requirements.txt pyinstaller
+python tests/test_hub.py
+python build_windows.py
 ```
-
-Sau khi mở Bảng điều khiển PC:
-1. Chọn thư mục lưu bạn muốn trên PC (bật sẵn **Tự động chia thư mục Năm - Tháng `YYYY-MM`**).
-2. Đặt mã PIN bạn thích (hoặc tắt PIN nếu dùng mạng nhà).
-3. Mở địa chỉ LAN hiển thị trên PC (ví dụ `http://192.168.x.x:53317/mobile`) bằng Safari trên iPhone hoặc Chrome trên Android.
+Bộ cài hoàn chỉnh sẽ được xuất tại `dist/Send2All-v2.1.0-Setup.exe`.

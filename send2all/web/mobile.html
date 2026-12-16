@@ -496,9 +496,20 @@
       </div>
     </section>
 
-    <!-- TAB 3: IOS SHORTCUTS & PWA INSTALL -->
+    <!-- TAB 3: LAN PEERS, IOS SHORTCUTS & PWA INSTALL -->
     <section id="tabGuide" class="hidden">
       <div class="guide-wrap">
+        <div class="card">
+          <h2 class="card-title">
+            <span>Các máy PC Send2All khác trong Wi-Fi</span>
+            <button id="btnMobileScan" class="btn btn-primary btn-sm" onclick="scanMobilePeers()">Quét Wi-Fi</button>
+          </h2>
+          <p style="margin:0 0 10px 0; font-size:13px; color:var(--text-muted);">
+            Tự động tìm các máy tính khác có cài Send2All trong cùng mạng Wi-Fi để chuyển sang kết nối nhanh chỉ với 1 chạm:
+          </p>
+          <div id="mobilePeersList" style="font-size:13px; color:var(--text-muted);">Bấm "Quét Wi-Fi" để kiểm tra các máy khác.</div>
+        </div>
+
         <div class="card">
           <h2 class="card-title">1. Cài Send2All thành App trên iPhone (Không hết hạn 7 ngày)</h2>
           <ol class="steps-list">
@@ -559,8 +570,8 @@
         <span>Kho trên PC</span>
       </button>
       <button class="nav-btn" id="navGuide" onclick="switchTab('guide')">
-        <span class="ico">⚡</span>
-        <span>Phím tắt iOS</span>
+        <span class="ico">📡</span>
+        <span>Wi-Fi & iOS</span>
       </button>
     </nav>
   </main>
@@ -849,14 +860,49 @@
       if (tab === "pc" && !pcData) {
         loadPcTimeline();
       }
+      if (tab === "guide") {
+        scanMobilePeers();
+      }
       updateActionDock();
+    }
+
+    async function scanMobilePeers() {
+      const btn = document.getElementById("btnMobileScan");
+      const list = document.getElementById("mobilePeersList");
+      if (!authToken) return;
+      btn.disabled = true;
+      btn.textContent = "Đang quét...";
+      try {
+        const res = await fetch("/api/peers/scan", {
+          method: "POST",
+          headers: { "X-Send2All-Token": authToken }
+        });
+        const data = await res.json();
+        const peers = data.peers || [];
+        if (!peers.length) {
+          list.innerHTML = `<div style="padding:10px; background:var(--bg); border-radius:8px; border:1px dashed var(--border);">Không tìm thấy máy tính Send2All nào khác đang bật trong cùng Wi-Fi.</div>`;
+        } else {
+          list.innerHTML = peers.map((p) => `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
+              <div>
+                <div style="font-weight:700; color:var(--navy);">● ${escapeHtml(p.device_name)}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(p.ip)}:${p.port} • v${escapeHtml(p.version || "2.1")}</div>
+              </div>
+              <a href="${escapeHtml(p.url)}" class="btn btn-gold btn-sm" style="text-decoration:none;">Chuyển máy</a>
+            </div>
+          `).join("");
+        }
+      } catch (_) {
+        list.textContent = "Không thể quét mạng lúc này.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Quét Wi-Fi";
+      }
     }
 
     // ---------- TAB 1: STAGING TIMELINE (PHONE -> PC) ----------
 
-    document.getElementById("fileInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      e.target.value = "";
+    async function ingestFiles(files) {
       if (!files.length) return;
 
       showToast(`Đang đọc ngày chụp ${files.length} tệp...`);
@@ -925,7 +971,7 @@
               if (existing[item.key]) {
                 item.isDup = true;
                 item.dupPath = existing[item.key];
-                item.selected = false; // Auto-uncheck files already on PC
+                item.selected = false;
                 dupCount++;
               }
             }
@@ -937,6 +983,23 @@
       }
 
       renderUploadTimeline();
+    }
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      await ingestFiles(files);
+    });
+
+    // Drag & Drop support (for fast PC-to-PC sharing in browser)
+    document.body.addEventListener("dragover", (e) => {
+      if (activeTab === "upload" && authToken) e.preventDefault();
+    });
+    document.body.addEventListener("drop", async (e) => {
+      if (activeTab !== "upload" || !authToken) return;
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (files.length) await ingestFiles(files);
     });
 
     function clearStaging() {

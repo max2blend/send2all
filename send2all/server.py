@@ -20,6 +20,7 @@ from aiohttp import web
 
 from . import __app_name__, __version__
 from .config import ConfigManager, get_lan_ips
+from .discovery import DISCOVERY_PORT, LanDiscoveryService
 from .media_meta import (
     PCTimelineIndex,
     check_file_exists_in_pc,
@@ -88,12 +89,32 @@ def _open_folder_os(path: str) -> bool:
 
 
 class Send2AllServer:
-    def __init__(self, config: ConfigManager | None = None) -> None:
+    def __init__(
+        self,
+        config: ConfigManager | None = None,
+        enable_discovery: bool = True,
+        discovery_port: int = DISCOVERY_PORT,
+        on_shutdown: Any = None,
+    ) -> None:
         self.config = config or ConfigManager()
         self.sessions = SessionManager()
         self.timeline = PCTimelineIndex()
         self.web_root = get_web_root()
+        self._on_shutdown = on_shutdown
+        self.discovery: LanDiscoveryService | None = (
+            LanDiscoveryService(self.config.get_all, discovery_port=discovery_port)
+            if enable_discovery
+            else None
+        )
         self.app = self._build_app()
+
+    def start_discovery(self) -> None:
+        if self.discovery:
+            self.discovery.start()
+
+    def stop_discovery(self) -> None:
+        if self.discovery:
+            self.discovery.stop()
 
     def _build_app(self) -> web.Application:
         # Allow huge files (up to 20 GB) via streaming without loading into RAM
@@ -128,6 +149,10 @@ class Send2AllServer:
         app.router.add_post("/api/pc/download-zip", self.api_pc_download_zip)
         app.router.add_get("/api/pc/download-zip", self.api_pc_download_zip)
 
+        # LAN Peer Discovery (same Wi-Fi)
+        app.router.add_get("/api/peers", self.api_peers)
+        app.router.add_post("/api/peers/scan", self.api_peers_scan)
+
         # PC Dashboard Localhost-Only Admin API
         app.router.add_get("/api/admin/state", self.api_admin_state)
         app.router.add_post("/api/admin/config", self.api_admin_config)
@@ -135,6 +160,7 @@ class Send2AllServer:
         app.router.add_post("/api/admin/open-folder", self.api_admin_open_folder)
         app.router.add_post("/api/admin/kick", self.api_admin_kick)
         app.router.add_post("/api/admin/disconnect-all", self.api_admin_disconnect_all)
+        app.router.add_post("/api/admin/shutdown", self.api_admin_shutdown)
         return app
 
     # ---------- Static / Pages ----------
@@ -593,6 +619,25 @@ class Send2AllServer:
             zip_path.unlink(missing_ok=True)
         return resp
 
+    # ---------- LAN Peer Discovery API ----------
+
+    def _require_localhost_or_session(self, request: web.Request) -> None:
+        if _is_localhost(request):
+            return
+        self._require_session(request)
+
+    async def api_peers(self, request: web.Request) -> web.Response:
+        self._require_localhost_or_session(request)
+        peers = self.discovery.list_peers() if self.discovery else []
+        return web.json_response({"ok": True, "peers": peers})
+
+    async def api_peers_scan(self, request: web.Request) -> web.Response:
+        self._require_localhost_or_session(request)
+        if not self.discovery:
+            return web.json_response({"ok": True, "peers": []})
+        peers = await self.discovery.scan_now(wait_seconds=0.7)
+        return web.json_response({"ok": True, "peers": peers})
+
     # ---------- PC Localhost Admin API ----------
 
     def _require_localhost(self, request: web.Request) -> None:
@@ -619,6 +664,7 @@ class Send2AllServer:
             "lan_urls": lan_urls,
             "local_hostname_url": local_hostname_url,
             "sessions": self.sessions.list_sessions(),
+            "peers": self.discovery.list_peers() if self.discovery else [],
             "logs": self.sessions.list_logs(),
         })
 
@@ -651,6 +697,9 @@ class Send2AllServer:
         if new_cfg.get("save_dir") != old_cfg.get("save_dir"):
             self.sessions.add_log("config", f"Đã đổi thư mục lưu sang: {new_cfg['save_dir']}")
 
+        if self.discovery:
+            self.discovery.broadcast_announce()
+
         return web.json_response({"ok": True, "config": new_cfg})
 
     async def api_admin_pick_folder(self, request: web.Request) -> web.Response:
@@ -679,3 +728,10 @@ class Send2AllServer:
         self._require_localhost(request)
         count = self.sessions.disconnect_all("ngắt toàn bộ từ PC")
         return web.json_response({"ok": True, "disconnected": count})
+
+    async def api_admin_shutdown(self, request: web.Request) -> web.Response:
+        self._require_localhost(request)
+        if callable(self._on_shutdown):
+            loop = asyncio.get_running_loop()
+            loop.call_later(0.25, self._on_shutdown)
+        return web.json_response({"ok": True})

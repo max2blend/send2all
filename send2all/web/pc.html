@@ -165,7 +165,8 @@
       </div>
     </div>
     <div style="display:flex; gap:8px;">
-      <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">Mở thử giao diện Mobile</a>
+      <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">Mở giao diện Mobile</a>
+      <button class="btn btn-danger-soft btn-sm" onclick="shutdownHub()">Tắt Send2All</button>
     </div>
   </header>
 
@@ -245,8 +246,19 @@
       </section>
     </div>
 
-    <!-- RIGHT COLUMN: REAL CONNECTED DEVICES + REAL LOGS -->
+    <!-- RIGHT COLUMN: LAN PEER SCANNER + REAL CONNECTED DEVICES + REAL LOGS -->
     <div class="stack">
+      <section class="card">
+        <h2 class="card-title">
+          <span>Quét máy Send2All trong Wi-Fi (<span id="peerCount">0</span>)</span>
+          <button id="btnScanLan" class="btn btn-primary btn-sm" onclick="scanLanPeers()">Quét mạng Wi-Fi</button>
+        </h2>
+        <p class="label-sub" style="margin:0 0 10px 0;">
+          Tự động phát hiện các máy tính khác có cài Send2All trong cùng mạng Wi-Fi (UDP 53318) để gửi nhận 2 chiều trực tiếp.
+        </p>
+        <div id="peersList"></div>
+      </section>
+
       <section class="card">
         <h2 class="card-title">
           <span>Thiết bị đang kết nối (<span id="deviceCount">0</span>)</span>
@@ -375,6 +387,9 @@
           ? `Địa chỉ tên máy (nếu router hỗ trợ mDNS): <code>${escapeHtml(data.local_hostname_url)}</code>`
           : "";
 
+        // Discovered Send2All PCs on the same Wi-Fi (REAL ONLY)
+        renderPeers(data.peers || []);
+
         // Connected devices (REAL ONLY)
         const sessions = data.sessions || [];
         document.getElementById("deviceCount").textContent = String(sessions.length);
@@ -494,6 +509,66 @@
       });
       showToast("Đã ngắt kết nối thiết bị");
       refreshState();
+    }
+
+    function renderPeers(peers) {
+      document.getElementById("peerCount").textContent = String(peers.length);
+      const el = document.getElementById("peersList");
+      if (!peers.length) {
+        el.innerHTML = `<div class="empty-inline">Chưa thấy máy tính Send2All nào khác đang mở trong cùng Wi-Fi.<br />Hãy cài & mở Send2All trên máy tính khác rồi bấm <strong>Quét mạng Wi-Fi</strong>.</div>`;
+        return;
+      }
+      el.innerHTML = peers.map((p) => `
+        <div class="device-item">
+          <div>
+            <div class="device-name">
+              <span class="dot online"></span>
+              ${escapeHtml(p.device_name)}
+              <span class="pill pill-navy">v${escapeHtml(p.version || "2.1")}</span>
+              ${p.pin_enabled ? `<span class="pill pill-warn">Có PIN</span>` : `<span class="pill pill-ok">Không PIN</span>`}
+            </div>
+            <div class="device-meta">
+              ${escapeHtml(p.os || "PC")} • IP: ${escapeHtml(p.ip)}:${p.port}
+            </div>
+          </div>
+          <a href="${escapeHtml(p.url)}" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">
+            Gửi / Mở kho
+          </a>
+        </div>
+      `).join("");
+    }
+
+    async function scanLanPeers() {
+      const btn = document.getElementById("btnScanLan");
+      btn.disabled = true;
+      btn.textContent = "Đang quét...";
+      try {
+        const res = await fetch("/api/peers/scan", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          renderPeers(data.peers || []);
+          showToast(
+            data.peers && data.peers.length
+              ? `Tìm thấy ${data.peers.length} máy Send2All trong mạng Wi-Fi`
+              : "Đã quét xong: chưa có máy Send2All nào khác đang bật"
+          );
+        }
+      } catch (_) {
+        showToast("Lỗi quét mạng Wi-Fi");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Quét mạng Wi-Fi";
+      }
+    }
+
+    async function shutdownHub() {
+      if (!confirm("Bạn có chắc muốn tắt hoàn toàn máy chủ Send2All trên PC này không?")) return;
+      try {
+        await fetch("/api/admin/shutdown", { method: "POST" });
+        document.getElementById("pcDot").className = "dot offline";
+        document.getElementById("pcStatusText").textContent = "OFFLINE — Đã tắt Send2All Hub";
+        showToast("Đã tắt Send2All Hub. Bạn có thể đóng tab này.");
+      } catch (_) {}
     }
 
     async function disconnectAll() {

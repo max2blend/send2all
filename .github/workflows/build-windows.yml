@@ -1,4 +1,4 @@
-name: Build Send2All Windows Hub
+name: Build Send2All Windows Setup
 
 on:
   push:
@@ -26,14 +26,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: Run automated tests
+      - name: Run automated tests (including UDP LAN discovery)
         run: python tests/test_hub.py
 
-      - name: Build Windows executable
+      - name: Build Windows Setup Installer (Inno Setup)
         run: python build_windows.py
 
-      - name: Upload Windows EXE artifact
+      - name: Upload Windows Setup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Send2All-Windows-Hub
-          path: dist/Send2All-v*-Windows.exe
+          name: Send2All-Windows-Setup
+          path: dist/Send2All-v*-Setup.exe

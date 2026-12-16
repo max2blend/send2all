@@ -1,12 +1,14 @@
-"""Entry point for Send2All Web Hub v2.0.0 (Windows PC / Cross-platform)."""
+"""Entry point & single-instance smart launcher for Send2All Web Hub v2.1.0."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 
 from aiohttp import web
@@ -16,7 +18,27 @@ from send2all.config import ConfigManager, get_lan_ips
 from send2all.server import Send2AllServer
 
 
-def _open_browser_delayed(url: str, delay: float = 1.0) -> None:
+def _safe_print(msg: str) -> None:
+    try:
+        if sys.stdout is not None:
+            print(msg, flush=True)
+    except Exception:
+        pass
+
+
+def _is_already_running(port: int) -> bool:
+    """Check if another Send2All Hub instance is already listening on localhost:port."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/info", timeout=0.6) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                return data.get("app") == __app_name__
+    except Exception:
+        return False
+    return False
+
+
+def _open_browser_delayed(url: str, delay: float = 0.8) -> None:
     def _worker() -> None:
         time.sleep(delay)
         try:
@@ -27,40 +49,44 @@ def _open_browser_delayed(url: str, delay: float = 1.0) -> None:
     threading.Thread(target=_worker, daemon=True).start()
 
 
-async def _serve(server: Send2AllServer, host: str, port: int, open_browser: bool) -> None:
+async def _serve(cfg: ConfigManager, host: str, port: int, open_browser: bool) -> None:
+    stop_event = asyncio.Event()
+
+    def request_shutdown() -> None:
+        stop_event.set()
+
+    server = Send2AllServer(cfg, enable_discovery=True, on_shutdown=request_shutdown)
     runner = web.AppRunner(server.app)
     await runner.setup()
     site = web.TCPSite(runner, host=host, port=port)
     await site.start()
+    server.start_discovery()
 
-    cfg = server.config.get_all()
+    state_cfg = server.config.get_all()
     ips = get_lan_ips()
     pc_url = f"http://127.0.0.1:{port}/pc"
 
-    print("=" * 60)
-    print(f"  {__app_name__} Hub v{__version__} - DANG CHAY")
-    print("=" * 60)
-    print(f"  Bang dieu khien PC : {pc_url}")
+    _safe_print("=" * 60)
+    _safe_print(f"  {__app_name__} Hub v{__version__} - DANG CHAY")
+    _safe_print("=" * 60)
+    _safe_print(f"  Bang dieu khien PC   : {pc_url}")
     if ips:
         for ip in ips:
-            print(f"  Mo tren iPhone/Android: http://{ip}:{port}/mobile")
-    else:
-        print("  Canh bao: Khong tim thay IP mang LAN.")
-    print(f"  Thu muc luu PC     : {cfg['save_dir']}")
-    print(f"  Tu dong chia YYYY-MM: {'BAT' if cfg['organize_by_month'] else 'TAT'}")
-    print(f"  Ma PIN hien tai    : {'BAT (' + cfg['pin_code'] + ')' if cfg['pin_enabled'] else 'TAT'}")
-    print("=" * 60)
-    print("  Nhan Ctrl+C de dung may chu.")
+            _safe_print(f"  Mo tren dien thoai   : http://{ip}:{port}/mobile")
+    _safe_print(f"  Quet LAN tu dong UDP : 53318 (Broadcast + Multicast)")
+    _safe_print(f"  Thu muc luu PC       : {state_cfg['save_dir']}")
+    _safe_print(f"  Tu dong chia YYYY-MM : {'BAT' if state_cfg['organize_by_month'] else 'TAT'}")
+    _safe_print("=" * 60)
 
     if open_browser:
-        _open_browser_delayed(pc_url, delay=0.9)
+        _open_browser_delayed(pc_url, delay=0.7)
 
     try:
-        while True:
-            await asyncio.sleep(3600)
+        await stop_event.wait()
     except (asyncio.CancelledError, KeyboardInterrupt):
         pass
     finally:
+        server.stop_discovery()
         await runner.cleanup()
 
 
@@ -73,12 +99,18 @@ def main() -> None:
 
     cfg = ConfigManager()
     port = args.port if args.port > 0 else int(cfg.get("port", 53317))
-    server = Send2AllServer(cfg)
+
+    # Smart Single-Instance Shortcut behavior:
+    # If already running, just open the PC Dashboard immediately instead of failing on port conflict!
+    if _is_already_running(port):
+        if not args.no_browser:
+            webbrowser.open(f"http://127.0.0.1:{port}/pc")
+        return
 
     try:
-        asyncio.run(_serve(server, args.host, port, open_browser=not args.no_browser))
+        asyncio.run(_serve(cfg, args.host, port, open_browser=not args.no_browser))
     except KeyboardInterrupt:
-        print("\nDa dung Send2All Hub.")
+        _safe_print("\nDa dung Send2All Hub.")
         sys.exit(0)
 
 

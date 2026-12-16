@@ -304,26 +304,42 @@ def year_month_str(dt: datetime) -> str:
     return f"{dt.year:04d}-{dt.month:02d}"
 
 
+def sanitize_folder_name(name: str) -> str:
+    """Sanitize a device display name for safe use as a subfolder."""
+    clean = INVALID_FILENAME_CHARS.sub("_", (name or "").strip())
+    clean = clean.strip(". ")
+    return clean[:48] or "Device"
+
+
 def resolve_destination_path(
     save_dir: str | Path,
     filename: str,
     taken_dt: datetime,
     organize_by_month: bool = True,
     incoming_size: int | None = None,
+    device_folder: str | None = None,
 ) -> tuple[Path, bool, str]:
     """
     Compute destination path for an uploaded file.
+    Supports optional per-device subfolder + YYYY-MM capture month subfolder:
+      <save_dir>/[<device_folder>/][<YYYY-MM>/]<filename>
     Returns (dest_path, is_exact_duplicate, subfolder_name).
     """
     root = Path(save_dir).resolve()
     clean_name = sanitize_filename(filename)
 
+    sub_parts: list[str] = []
+    if device_folder:
+        sub_parts.append(sanitize_folder_name(device_folder))
     if organize_by_month:
-        ym = year_month_str(taken_dt)
-        target_dir = root / ym
+        sub_parts.append(year_month_str(taken_dt))
+
+    if sub_parts:
+        target_dir = root.joinpath(*sub_parts)
+        sub_label = "/".join(sub_parts)
     else:
-        ym = ""
         target_dir = root
+        sub_label = ""
 
     target_dir.mkdir(parents=True, exist_ok=True)
     candidate = target_dir / clean_name
@@ -332,7 +348,7 @@ def resolve_destination_path(
     if candidate.exists() and incoming_size is not None:
         try:
             if candidate.stat().st_size == incoming_size:
-                return candidate, True, ym
+                return candidate, True, sub_label
         except Exception:
             pass
 
@@ -346,7 +362,7 @@ def resolve_destination_path(
             if alt.exists() and incoming_size is not None:
                 try:
                     if alt.stat().st_size == incoming_size:
-                        return alt, True, ym
+                        return alt, True, sub_label
                 except Exception:
                     pass
             if not alt.exists():
@@ -354,7 +370,7 @@ def resolve_destination_path(
                 break
             counter += 1
 
-    return candidate, False, ym
+    return candidate, False, sub_label
 
 
 def check_file_exists_in_pc(
@@ -363,19 +379,20 @@ def check_file_exists_in_pc(
     size: int,
     year_month: str | None = None,
     organize_by_month: bool = True,
+    device_folder: str | None = None,
 ) -> str | None:
     """
     Check if a file with the same sanitized name and byte size already exists in PC save_dir.
-    Returns relative path string if found, else None.
+    Respects per-device isolation when device_folder is set so two users with IMG_0001.JPG don't collide!
     """
     root = Path(save_dir).resolve()
     clean_name = sanitize_filename(filename)
+    base_dir = root / sanitize_folder_name(device_folder) if device_folder else root
 
-    # Fast check in expected location first
     candidates: list[Path] = []
     if organize_by_month and year_month and re.fullmatch(r"\d{4}-\d{2}", year_month):
-        candidates.append(root / year_month / clean_name)
-    candidates.append(root / clean_name)
+        candidates.append(base_dir / year_month / clean_name)
+    candidates.append(base_dir / clean_name)
 
     for c in candidates:
         if c.is_file():
@@ -385,17 +402,18 @@ def check_file_exists_in_pc(
             except Exception:
                 pass
 
-    # Also check one-level YYYY-MM subdirectories in case timezone/EXIF shifted month slightly
+    # Also check one-level YYYY-MM subdirectories inside base_dir
     try:
-        for entry in root.iterdir():
-            if entry.is_dir() and not entry.name.startswith("."):
-                c = entry / clean_name
-                if c.is_file():
-                    try:
-                        if c.stat().st_size == size:
-                            return str(c.relative_to(root)).replace("\\", "/")
-                    except Exception:
-                        pass
+        if base_dir.is_dir():
+            for entry in base_dir.iterdir():
+                if entry.is_dir() and not entry.name.startswith("."):
+                    c = entry / clean_name
+                    if c.is_file():
+                        try:
+                            if c.stat().st_size == size:
+                                return str(c.relative_to(root)).replace("\\", "/")
+                        except Exception:
+                            pass
     except Exception:
         pass
 

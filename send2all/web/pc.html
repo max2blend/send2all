@@ -164,7 +164,10 @@
         </div>
       </div>
     </div>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="btnDonatePc" class="coffee-btn" type="button" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+      </button>
       <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">Mở giao diện Mobile</a>
       <button class="btn btn-danger-soft btn-sm" onclick="shutdownHub()">Tắt Send2All</button>
     </div>
@@ -193,6 +196,12 @@
           <button class="btn btn-secondary btn-sm" onclick="openFolder()">Mở thư mục</button>
         </h2>
 
+        <div class="label-main">Tên máy tính của bạn (hiển thị trong Wi-Fi để không nhầm với máy khác)</div>
+        <div class="folder-row" style="margin-bottom:12px;">
+          <input id="inputPcName" class="input" type="text" maxlength="48" placeholder="VD: PC Anh Tú" />
+          <span class="pill pill-navy" id="pcNodeBadge" style="flex-shrink:0; padding:0 10px; font-size:12.5px;">#----</span>
+        </div>
+
         <div class="label-main">Thư mục gốc bạn chỉ định trên PC</div>
         <div class="folder-row">
           <input id="inputSaveDir" class="input" type="text" placeholder="VD: D:\AnhGiaDinh" />
@@ -206,6 +215,17 @@
           </div>
           <label class="switch">
             <input id="toggleOrgMonth" type="checkbox" checked onchange="updatePathPreview()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row-between">
+          <div>
+            <div class="label-main">Phân thư mục riêng theo từng thiết bị gửi (chống trùng nhiều người)</div>
+            <div class="label-sub">Bật khi nhiều điện thoại cùng gửi vào PC này để ảnh của mỗi người nằm gọn trong thư mục riêng</div>
+          </div>
+          <label class="switch">
+            <input id="toggleOrgDevice" type="checkbox" onchange="updatePathPreview()" />
             <span class="slider"></span>
           </label>
         </div>
@@ -277,6 +297,31 @@
     </div>
   </main>
 
+  <!-- Coffee Donate Modal (Shared Anti-Tamper Dynamic VietQR with max2blend/Viewdwg) -->
+  <div id="donateModal" class="donate-backdrop hidden" onclick="closeDonateModal(event)">
+    <div class="donate-card">
+      <div class="donate-head">
+        <strong>☕ Ủng hộ tác giả ly cà phê</strong>
+        <button type="button" class="donate-close" onclick="closeDonateModal()">✕</button>
+      </div>
+      <div class="donate-body">
+        <p class="donate-sub">Send2All hoàn toàn miễn phí và không quảng cáo. Mọi đóng góp giúp duy trì phát triển bộ công cụ max2blend.</p>
+        <div id="donateErrBox" class="hidden" style="padding:10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-size:12.5px; font-weight:600;"></div>
+        <div id="donateValidBox">
+          <div class="donate-qr-wrap" id="donateQrWrap"></div>
+          <div class="donate-meta" style="margin-top:10px;">
+            <div><span>Ngân hàng</span><strong id="donateBankVal">-</strong></div>
+            <div><span>Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
+            <div><span>Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
+          </div>
+          <button id="btnCopyDonateAcc" class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()">
+            Sao chép STK
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -311,12 +356,14 @@
     function updatePathPreview() {
       const dir = (document.getElementById("inputSaveDir").value || "").trim().replace(/[\\/]+$/, "");
       const org = document.getElementById("toggleOrgMonth").checked;
+      const orgDev = document.getElementById("toggleOrgDevice").checked;
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      const sample = org
-        ? `${dir}\\${ym}\\IMG_20261216.HEIC`
-        : `${dir}\\IMG_20261216.HEIC`;
-      document.getElementById("pathPreview").textContent = "Ví dụ đường dẫn lưu thật: " + sample;
+      const parts = [dir];
+      if (orgDev) parts.push("iPhone_Cua_Ban");
+      if (org) parts.push(ym);
+      parts.push("IMG_20261216.HEIC");
+      document.getElementById("pathPreview").textContent = "Ví dụ đường dẫn lưu thật: " + parts.join("\\");
     }
 
     function onTogglePinUi() {
@@ -357,13 +404,16 @@
         document.getElementById("pcVersion").textContent = "v" + data.version;
         document.getElementById("pcDot").className = "dot online";
         document.getElementById("pcStatusText").textContent =
-          `ONLINE • ${data.config.device_name} • Cổng ${data.config.port}`;
+          `ONLINE • ${data.config.device_name} (#${data.config.node_id || "----"}) • Cổng ${data.config.port}`;
+        document.getElementById("pcNodeBadge").textContent = "#" + (data.config.node_id || "----");
 
         // Populate form fields only on first load so we don't overwrite user typing
         if (firstLoad) {
           firstLoad = false;
+          document.getElementById("inputPcName").value = data.config.device_name || "";
           document.getElementById("inputSaveDir").value = data.config.save_dir || "";
           document.getElementById("toggleOrgMonth").checked = !!data.config.organize_by_month;
+          document.getElementById("toggleOrgDevice").checked = !!data.config.organize_by_device;
           document.getElementById("togglePinEnabled").checked = !!data.config.pin_enabled;
           document.getElementById("inputPinCode").value = data.config.pin_code || "";
           updatePathPreview();
@@ -405,6 +455,7 @@
                 <div class="device-name">
                   <span class="dot ${s.online ? "online" : "offline"}"></span>
                   ${escapeHtml(s.device_name)}
+                  ${s.device_id ? `<span class="pill pill-navy">#${escapeHtml(s.device_id.slice(0, 4))}</span>` : ""}
                   <span class="pill ${s.online ? "pill-ok" : "pill-warn"}">${s.online ? "ONLINE" : "Tạm ẩn"}</span>
                 </div>
                 <div class="device-meta">
@@ -458,22 +509,25 @@
     }
 
     async function saveStorageSettings() {
+      const device_name = document.getElementById("inputPcName").value.trim();
       const save_dir = document.getElementById("inputSaveDir").value.trim();
       const organize_by_month = document.getElementById("toggleOrgMonth").checked;
+      const organize_by_device = document.getElementById("toggleOrgDevice").checked;
       try {
         const res = await fetch("/api/admin/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ save_dir, organize_by_month })
+          body: JSON.stringify({ device_name, save_dir, organize_by_month, organize_by_device })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
           showToast(data.error || "Lỗi lưu cài đặt");
           return;
         }
+        document.getElementById("inputPcName").value = data.config.device_name;
         document.getElementById("inputSaveDir").value = data.config.save_dir;
         updatePathPreview();
-        showToast("Đã lưu cài đặt thư mục thành công!");
+        showToast("Đã lưu cài đặt PC & thư mục thành công!");
         refreshState();
       } catch (_) {
         showToast("Lỗi kết nối tới máy chủ PC");
@@ -524,7 +578,8 @@
             <div class="device-name">
               <span class="dot online"></span>
               ${escapeHtml(p.device_name)}
-              <span class="pill pill-navy">v${escapeHtml(p.version || "2.1")}</span>
+              ${p.node_id ? `<span class="pill pill-navy">#${escapeHtml(p.node_id)}</span>` : ""}
+              <span class="pill pill-navy">v${escapeHtml(p.version || "2.2")}</span>
               ${p.pin_enabled ? `<span class="pill pill-warn">Có PIN</span>` : `<span class="pill pill-ok">Không PIN</span>`}
             </div>
             <div class="device-meta">
@@ -575,6 +630,40 @@
       await fetch("/api/admin/disconnect-all", { method: "POST" });
       showToast("Đã ngắt toàn bộ thiết bị");
       refreshState();
+    }
+
+    let donateAccPlain = "";
+    async function openDonateModal() {
+      document.getElementById("donateModal").classList.remove("hidden");
+      try {
+        const res = await fetch("/api/donate", { cache: "no-store" });
+        const d = await res.json();
+        if (!d.ok) {
+          document.getElementById("donateValidBox").classList.add("hidden");
+          const err = document.getElementById("donateErrBox");
+          err.textContent = d.error || "Không xác thực được thông tin VietQR.";
+          err.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("donateErrBox").classList.add("hidden");
+        document.getElementById("donateValidBox").classList.remove("hidden");
+        document.getElementById("donateQrWrap").innerHTML = d.qr_svg;
+        document.getElementById("donateBankVal").textContent = d.bank;
+        document.getElementById("donateOwnerVal").textContent = d.owner;
+        document.getElementById("donateAccVal").textContent = d.formatted_acc;
+        donateAccPlain = d.acc;
+      } catch (_) {
+        showToast("Không tải được mã VietQR");
+      }
+    }
+
+    function closeDonateModal(ev) {
+      if (ev && ev.target && ev.target.id !== "donateModal") return;
+      document.getElementById("donateModal").classList.add("hidden");
+    }
+
+    function copyDonateAcc() {
+      if (donateAccPlain) copyText(donateAccPlain);
     }
 
     document.getElementById("inputSaveDir").addEventListener("input", updatePathPreview);

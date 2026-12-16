@@ -37,6 +37,10 @@ async def run_tests() -> None:
         cfg_file = tmp_path / "config.json"
 
         cfg = ConfigManager(path=cfg_file)
+        # Verify fresh install generates unique node_id and unique 6-digit PIN automatically
+        assert len(cfg.get("node_id")) == 4
+        assert len(cfg.get("pin_code")) == 6 and cfg.get("pin_code").isdigit()
+
         cfg.update({
             "save_dir": str(save_dir),
             "organize_by_month": True,
@@ -72,9 +76,20 @@ async def run_tests() -> None:
                     assert r.status == 200
                     info = await r.json()
                     assert info["app"] == "Send2All"
-                    assert info["version"] == "2.1.0"
+                    assert info["version"] == "2.2.0"
+                    assert len(info["node_id"]) == 4
                     assert info["pin_enabled"] is True
                     assert "pin_code" not in info  # Never leak PIN publicly!
+
+                # 1b. Shared Anti-Tamper Coffee Donate VietQR endpoint
+                async with client.get(f"{base}/api/donate") as r:
+                    assert r.status == 200
+                    don = await r.json()
+                    assert don["ok"] is True
+                    assert don["bank"] == "TECHCOMBANK"
+                    assert don["owner"] == "NGUYEN MINH TU"
+                    assert don["acc"] == "19032365454541"
+                    assert "<svg" in don["qr_svg"]
 
                 # 2. Wrong PIN rejected
                 async with client.post(f"{base}/api/auth/login", json={"pin": "0000", "device_name": "iPhone Test"}) as r:
@@ -192,13 +207,49 @@ async def run_tests() -> None:
                     after_bye = await r.json()
                     assert all(p["device_name"] != "Laptop-DongNghiep" for p in after_bye["peers"])
 
-                # 11. Instant disconnect from phone revokes session immediately
+                # 11. Per-device isolation prevents filename collisions across two handheld devices!
+                cfg.update({"organize_by_device": True})
+                async with client.post(
+                    f"{base}/api/auth/login",
+                    json={"pin": "8899", "device_name": "iPhone-An", "device_id": "DEV_AN_01"},
+                ) as r:
+                    tok_an = (await r.json())["token"]
+                async with client.post(
+                    f"{base}/api/auth/login",
+                    json={"pin": "8899", "device_name": "iPhone-Binh", "device_id": "DEV_BINH_02"},
+                ) as r:
+                    tok_binh = (await r.json())["token"]
+
+                for tok, dev in [(tok_an, "iPhone-An"), (tok_binh, "iPhone-Binh")]:
+                    async with client.post(
+                        f"{base}/api/upload",
+                        data=jpg_bytes,
+                        headers={"X-Send2All-Token": tok, "X-File-Name": "IMG_0001.jpg"},
+                    ) as r:
+                        assert r.status == 200
+                        up = await r.json()
+                        assert up["rel_path"] == f"{dev}/2025-08/IMG_0001.jpg"
+                assert (save_dir / "iPhone-An" / "2025-08" / "IMG_0001.jpg").is_file()
+                assert (save_dir / "iPhone-Binh" / "2025-08" / "IMG_0001.jpg").is_file()
+
+                # Reconnecting same device_id replaces old session without creating duplicates
+                async with client.post(
+                    f"{base}/api/auth/login",
+                    json={"pin": "8899", "device_name": "iPhone-An", "device_id": "DEV_AN_01"},
+                ) as r:
+                    assert r.status == 200
+                async with client.get(f"{base}/api/admin/state") as r:
+                    sessions = (await r.json())["sessions"]
+                    an_sessions = [s for s in sessions if s["device_id"] == "DEV_AN_01"]
+                    assert len(an_sessions) == 1
+
+                # 12. Instant disconnect from phone revokes session immediately
                 async with client.post(f"{base}/api/auth/disconnect", headers=headers) as r:
                     assert r.status == 200
                 async with client.get(f"{base}/api/auth/status", headers=headers) as r:
                     assert r.status == 401
 
-                print("ALL 11 END-TO-END TESTS (INCLUDING UDP LAN DISCOVERY) PASSED 100%!")
+                print("ALL 12 END-TO-END TESTS (MULTI-DEVICE + LAN DISCOVERY + VIETQR DONATE) PASSED 100%!")
         finally:
             peer_server.stop_discovery()
             server.stop_discovery()

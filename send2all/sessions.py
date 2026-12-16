@@ -15,6 +15,7 @@ SESSION_STALE_SECONDS = 45.0  # Heartbeat every 5s; stale if silent > 45s
 @dataclass
 class DeviceSession:
     token: str
+    device_id: str
     device_name: str
     user_agent: str
     ip: str
@@ -31,6 +32,7 @@ class DeviceSession:
         now = time.time()
         return {
             "id": self.token[:12],
+            "device_id": self.device_id,
             "device_name": self.device_name,
             "ip": self.ip,
             "connected_at": int(self.connected_at * 1000),
@@ -48,18 +50,31 @@ class SessionManager:
         self._logs: list[dict[str, Any]] = []
         self._max_logs = 200
 
-    def create_session(self, device_name: str, ip: str, user_agent: str) -> DeviceSession:
+    def create_session(
+        self,
+        device_name: str,
+        ip: str,
+        user_agent: str,
+        device_id: str = "",
+    ) -> DeviceSession:
         with self._lock:
+            clean_dev_id = (device_id or "").strip()[:32] or secrets.token_hex(3).upper()
+            # Replace any stale previous session from the exact same handheld device_id
+            for tok, existing in list(self._sessions.items()):
+                if existing.device_id == clean_dev_id:
+                    del self._sessions[tok]
+
             token = secrets.token_urlsafe(24)
-            clean_name = (device_name or "").strip()[:48] or self._guess_device_name(user_agent)
+            clean_name = (device_name or "").strip()[:48] or f"{self._guess_device_name(user_agent)}-{clean_dev_id[:4]}"
             sess = DeviceSession(
                 token=token,
+                device_id=clean_dev_id,
                 device_name=clean_name,
                 user_agent=user_agent,
                 ip=ip,
             )
             self._sessions[token] = sess
-            self.add_log("connect", f"{clean_name} ({ip}) đã kết nối")
+            self.add_log("connect", f"{clean_name} [{clean_dev_id[:4]}] ({ip}) đã kết nối")
             return sess
 
     @staticmethod

@@ -326,3 +326,111 @@ button, input {
 .pill-warn { background: var(--gold-soft); color: #9A6700; }
 .pill-danger { background: var(--danger-bg); color: var(--danger); }
 .pill-navy { background: #E6EDF6; color: var(--navy); }
+
+/* Coffee Donate Button & Modal (shared design with max2blend/Viewdwg) */
+.coffee-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(234, 179, 56, 0.55);
+  background: rgba(234, 179, 56, 0.14);
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+.coffee-btn:hover { background: rgba(234, 179, 56, 0.28); }
+.coffee-btn:active { background: var(--gold); color: var(--navy); transform: scale(0.95); }
+.coffee-btn svg { width: 17px; height: 17px; }
+
+.donate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(8, 18, 36, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.donate-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1.5px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 22px 54px rgba(11, 37, 69, 0.35);
+  overflow: hidden;
+}
+.donate-head {
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.donate-head strong {
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.donate-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.donate-body {
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.donate-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.donate-qr-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.donate-qr-wrap svg {
+  display: block;
+  width: 210px;
+  height: 210px;
+}
+.donate-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.donate-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.donate-meta span { color: var(--text-muted); }
+.donate-acc-txt { color: var(--navy); font-weight: 800; letter-spacing: 0.04em; }

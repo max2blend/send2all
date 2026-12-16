@@ -402,9 +402,14 @@
         </div>
       </div>
     </div>
-    <button id="btnDisconnect" class="btn btn-danger-soft hidden" onclick="disconnectNow()">
-      Ngắt kết nối
-    </button>
+    <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+      <button id="btnDonateMobile" class="coffee-btn" type="button" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+      </button>
+      <button id="btnDisconnect" class="btn btn-danger-soft hidden" onclick="disconnectNow()">
+        Ngắt kết nối
+      </button>
+    </div>
   </header>
 
   <!-- OFFLINE / AUTH VIEW -->
@@ -589,12 +594,51 @@
     <video id="previewVid" class="modal-media hidden" controls playsinline></video>
   </div>
 
+  <!-- Coffee Donate Modal (Shared Anti-Tamper Dynamic VietQR with max2blend/Viewdwg) -->
+  <div id="donateModal" class="donate-backdrop hidden" onclick="closeDonateModal(event)">
+    <div class="donate-card">
+      <div class="donate-head">
+        <strong>☕ Ủng hộ tác giả ly cà phê</strong>
+        <button type="button" class="donate-close" onclick="closeDonateModal()">✕</button>
+      </div>
+      <div class="donate-body">
+        <p class="donate-sub">Send2All hoàn toàn miễn phí và không quảng cáo. Mọi đóng góp giúp duy trì phát triển bộ công cụ max2blend.</p>
+        <div id="donateErrBox" class="hidden" style="padding:10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-size:12.5px; font-weight:600;"></div>
+        <div id="donateValidBox">
+          <div class="donate-qr-wrap" id="donateQrWrap"></div>
+          <div class="donate-meta" style="margin-top:10px;">
+            <div><span>Ngân hàng</span><strong id="donateBankVal">-</strong></div>
+            <div><span>Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
+            <div><span>Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
+          </div>
+          <button class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()">
+            Sao chép STK
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script src="/exif-lite.js"></script>
   <script>
     const TOKEN_KEY = "send2all_token_v2";
     const DEVNAME_KEY = "send2all_devname_v2";
+    const DEVID_KEY = "send2all_devid_v2";
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(DEVID_KEY);
+      if (!id) {
+        const arr = new Uint8Array(4);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (let i = 0; i < 4; i++) arr[i] = Math.floor(Math.random() * 256);
+        id = Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        localStorage.setItem(DEVID_KEY, id);
+      }
+      return id;
+    }
+    const myDeviceId = getOrCreateDeviceId();
 
     let serverInfo = null;
     let authToken = localStorage.getItem(TOKEN_KEY) || "";
@@ -656,10 +700,11 @@
       const saved = localStorage.getItem(DEVNAME_KEY);
       if (saved) return saved;
       const ua = navigator.userAgent || "";
-      if (/iPhone/i.test(ua)) return "iPhone";
-      if (/iPad/i.test(ua)) return "iPad";
-      if (/Android/i.test(ua)) return "Android";
-      return "Điện thoại";
+      const tag = myDeviceId.slice(0, 4);
+      if (/iPhone/i.test(ua)) return `iPhone-${tag}`;
+      if (/iPad/i.test(ua)) return `iPad-${tag}`;
+      if (/Android/i.test(ua)) return `Android-${tag}`;
+      return `ThietBi-${tag}`;
     }
 
     function setHeaderStatus(online, text) {
@@ -729,7 +774,7 @@
       document.getElementById("btnDisconnect").classList.add("hidden");
       document.getElementById("authForm").classList.remove("hidden");
       document.getElementById("inputDeviceName").value = guessDeviceLabel();
-      document.getElementById("authTitle").textContent = `Kết nối tới ${serverInfo.device_name}`;
+      document.getElementById("authTitle").textContent = `Kết nối tới ${serverInfo.device_name} (#${serverInfo.node_id || "----"})`;
 
       if (serverInfo.pin_enabled) {
         document.getElementById("pinGroup").classList.remove("hidden");
@@ -755,7 +800,7 @@
         const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin, device_name: devName })
+          body: JSON.stringify({ pin, device_name: devName, device_id: myDeviceId })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -779,13 +824,19 @@
       document.getElementById("authView").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
       document.getElementById("btnDisconnect").classList.remove("hidden");
-      setHeaderStatus(true, `ONLINE • ${info.pc_name}`);
+      const nodeTag = info.node_id ? ` #${info.node_id}` : "";
+      setHeaderStatus(true, `ONLINE • ${info.pc_name}${nodeTag}`);
 
       const ruleEl = document.getElementById("uploadRuleHint");
-      if (info.organize_by_month) {
-        ruleEl.innerHTML = `Tự động chia <strong>YYYY-MM</strong> vào <strong>${escapeHtml(info.save_folder_name || "PC")}</strong>`;
+      const folderLabel = escapeHtml(info.save_folder_name || "PC");
+      if (info.organize_by_device && info.organize_by_month) {
+        ruleEl.innerHTML = `Lưu riêng <strong>${escapeHtml(info.device_name)} / YYYY-MM</strong> vào <strong>${folderLabel}</strong>`;
+      } else if (info.organize_by_month) {
+        ruleEl.innerHTML = `Tự động chia <strong>YYYY-MM</strong> vào <strong>${folderLabel}</strong>`;
+      } else if (info.organize_by_device) {
+        ruleEl.innerHTML = `Lưu riêng thư mục <strong>${escapeHtml(info.device_name)}</strong> trong <strong>${folderLabel}</strong>`;
       } else {
-        ruleEl.innerHTML = `Lưu trực tiếp vào <strong>${escapeHtml(info.save_folder_name || "PC")}</strong>`;
+        ruleEl.innerHTML = `Lưu trực tiếp vào <strong>${folderLabel}</strong>`;
       }
 
       startHeartbeat();
@@ -885,7 +936,7 @@
           list.innerHTML = peers.map((p) => `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
               <div>
-                <div style="font-weight:700; color:var(--navy);">● ${escapeHtml(p.device_name)}</div>
+                <div style="font-weight:700; color:var(--navy);">● ${escapeHtml(p.device_name)} ${p.node_id ? `<span class="pill pill-navy">#${escapeHtml(p.node_id)}</span>` : ""}</div>
                 <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(p.ip)}:${p.port} • v${escapeHtml(p.version || "2.1")}</div>
               </div>
               <a href="${escapeHtml(p.url)}" class="btn btn-gold btn-sm" style="text-decoration:none;">Chuyển máy</a>
@@ -1475,6 +1526,40 @@
     }
     function escapeAttr(s) { return escapeHtml(s); }
     function escapeJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    let donateAccPlain = "";
+    async function openDonateModal() {
+      document.getElementById("donateModal").classList.remove("hidden");
+      try {
+        const res = await fetch("/api/donate", { cache: "no-store" });
+        const d = await res.json();
+        if (!d.ok) {
+          document.getElementById("donateValidBox").classList.add("hidden");
+          const err = document.getElementById("donateErrBox");
+          err.textContent = d.error || "Không xác thực được thông tin VietQR.";
+          err.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("donateErrBox").classList.add("hidden");
+        document.getElementById("donateValidBox").classList.remove("hidden");
+        document.getElementById("donateQrWrap").innerHTML = d.qr_svg;
+        document.getElementById("donateBankVal").textContent = d.bank;
+        document.getElementById("donateOwnerVal").textContent = d.owner;
+        document.getElementById("donateAccVal").textContent = d.formatted_acc;
+        donateAccPlain = d.acc;
+      } catch (_) {
+        showToast("Không tải được mã VietQR");
+      }
+    }
+
+    function closeDonateModal(ev) {
+      if (ev && ev.target && ev.target.id !== "donateModal") return;
+      document.getElementById("donateModal").classList.add("hidden");
+    }
+
+    function copyDonateAcc() {
+      if (donateAccPlain) copyText(donateAccPlain);
+    }
 
     // Register Service Worker only in secure contexts (localhost / HTTPS)
     if ("serviceWorker" in navigator && window.isSecureContext) {

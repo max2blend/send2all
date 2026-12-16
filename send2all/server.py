@@ -21,6 +21,7 @@ from aiohttp import web
 from . import __app_name__, __version__
 from .config import ConfigManager, get_lan_ips
 from .discovery import DISCOVERY_PORT, LanDiscoveryService
+from .donate import get_donate_payload
 from .media_meta import (
     PCTimelineIndex,
     check_file_exists_in_pc,
@@ -131,6 +132,7 @@ class Send2AllServer:
 
         # Public / Mobile API
         app.router.add_get("/api/info", self.api_info)
+        app.router.add_get("/api/donate", self.api_donate)
         app.router.add_post("/api/auth/login", self.api_auth_login)
         app.router.add_get("/api/auth/status", self.api_auth_status)
         app.router.add_post("/api/auth/disconnect", self.api_auth_disconnect)
@@ -241,11 +243,16 @@ class Send2AllServer:
             "ok": True,
             "app": __app_name__,
             "version": __version__,
+            "node_id": cfg["node_id"],
             "device_name": cfg["device_name"],
             "pin_enabled": cfg["pin_enabled"],
             "organize_by_month": cfg["organize_by_month"],
+            "organize_by_device": cfg.get("organize_by_device", False),
             "save_folder_name": Path(cfg["save_dir"]).name,
         })
+
+    async def api_donate(self, request: web.Request) -> web.Response:
+        return web.json_response(get_donate_payload())
 
     async def api_auth_login(self, request: web.Request) -> web.Response:
         try:
@@ -255,6 +262,7 @@ class Send2AllServer:
 
         pin = str(body.get("pin", "")).strip()
         device_name = str(body.get("device_name", "")).strip()
+        device_id = str(body.get("device_id", "")).strip()
 
         if not self._check_pin(pin):
             return web.json_response(
@@ -266,14 +274,18 @@ class Send2AllServer:
             device_name=device_name,
             ip=request.remote or "unknown",
             user_agent=request.headers.get("User-Agent", ""),
+            device_id=device_id,
         )
         cfg = self.config.get_all()
         return web.json_response({
             "ok": True,
             "token": sess.token,
+            "device_id": sess.device_id,
             "device_name": sess.device_name,
             "pc_name": cfg["device_name"],
+            "node_id": cfg["node_id"],
             "organize_by_month": cfg["organize_by_month"],
+            "organize_by_device": cfg.get("organize_by_device", False),
             "save_folder_name": Path(cfg["save_dir"]).name,
         })
 
@@ -283,9 +295,12 @@ class Send2AllServer:
         return web.json_response({
             "ok": True,
             "online": True,
+            "device_id": sess.device_id,
             "device_name": sess.device_name,
             "pc_name": cfg["device_name"],
+            "node_id": cfg["node_id"],
             "organize_by_month": cfg["organize_by_month"],
+            "organize_by_device": cfg.get("organize_by_device", False),
             "save_folder_name": Path(cfg["save_dir"]).name,
             "version": __version__,
         })
@@ -299,7 +314,7 @@ class Send2AllServer:
     # ---------- Upload Phone -> PC ----------
 
     async def api_upload_check(self, request: web.Request) -> web.Response:
-        self._require_session(request)
+        sess = self._require_session(request)
         try:
             body = await request.json()
         except Exception:
@@ -312,6 +327,8 @@ class Send2AllServer:
         cfg = self.config.get_all()
         save_dir = cfg["save_dir"]
         org = bool(cfg.get("organize_by_month", True))
+        org_dev = bool(cfg.get("organize_by_device", False))
+        dev_folder = sess.device_name if org_dev else None
 
         def _check_all() -> dict[str, str]:
             existing: dict[str, str] = {}
@@ -324,7 +341,14 @@ class Send2AllServer:
                 ym = item.get("year_month")
                 if not key or not name or size < 0:
                     continue
-                found = check_file_exists_in_pc(save_dir, name, size, ym, organize_by_month=org)
+                found = check_file_exists_in_pc(
+                    save_dir,
+                    name,
+                    size,
+                    ym,
+                    organize_by_month=org,
+                    device_folder=dev_folder,
+                )
                 if found:
                     existing[key] = found
             return existing
@@ -344,6 +368,8 @@ class Send2AllServer:
         cfg = self.config.get_all()
         save_dir = cfg["save_dir"]
         org = bool(cfg.get("organize_by_month", True))
+        org_dev = bool(cfg.get("organize_by_device", False))
+        dev_folder = (device_label or "Device") if org_dev else None
         actual_size = tmp_path.stat().st_size
 
         # Extract genuine capture date (EXIF -> MOV mvhd -> client taken_at -> filename -> mtime)
@@ -354,6 +380,7 @@ class Send2AllServer:
             taken_dt=taken_dt,
             organize_by_month=org,
             incoming_size=actual_size,
+            device_folder=dev_folder,
         )
 
         rel_dest = str(dest_path.relative_to(Path(save_dir).resolve())).replace("\\", "/")

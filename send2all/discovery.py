@@ -61,6 +61,7 @@ class LanDiscoveryService:
             "proto": "send2all-v2",
             "type": msg_type,
             "instance_id": self.instance_id,
+            "node_id": str(info.get("node_id", ""))[:8],
             "device_name": info.get("device_name", "Send2All-PC"),
             "version": __version__,
             "port": int(info.get("port", 53317)),
@@ -205,6 +206,7 @@ class LanDiscoveryService:
         with self._lock:
             self._peers[peer_id] = {
                 "instance_id": peer_id,
+                "node_id": str(msg.get("node_id", peer_id[:4].upper()))[:8],
                 "device_name": str(msg.get("device_name", ip))[:48],
                 "ip": ip,
                 "port": port,
@@ -226,6 +228,7 @@ class LanDiscoveryService:
                     continue
                 out.append({
                     "instance_id": p["instance_id"],
+                    "node_id": p.get("node_id", ""),
                     "device_name": p["device_name"],
                     "ip": p["ip"],
                     "port": p["port"],

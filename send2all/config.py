@@ -1,9 +1,10 @@
-"""Persistent user configuration for Send2All Hub (PC-side)."""
+"""Persistent user configuration for Send2All Hub (PC-side, multi-PC collision-safe)."""
 
 from __future__ import annotations
 
 import json
 import os
+import secrets
 import socket
 import threading
 from pathlib import Path
@@ -26,11 +27,23 @@ def _default_save_dir() -> str:
     return str(downloads)
 
 
+def _generate_node_id() -> str:
+    """Short unique 4-char hex node tag (e.g. A3F9) so PCs never collide on LAN."""
+    return secrets.token_hex(2).upper()
+
+
+def _generate_unique_pin() -> str:
+    """Each installed PC gets its own random 6-digit PIN initially (user can change anytime)."""
+    return f"{secrets.randbelow(900000) + 100000}"
+
+
 DEFAULT_CONFIG: dict[str, Any] = {
+    "node_id": "",                # Mã máy PC duy nhất bền vững (4 ký tự hex)
     "save_dir": "",
-    "organize_by_month": True,   # Tự động chia thư mục YYYY-MM theo ngày chụp
+    "organize_by_month": True,    # Tự động chia thư mục YYYY-MM theo ngày chụp
+    "organize_by_device": False,  # Tùy chọn tách thư mục riêng theo từng điện thoại gửi
     "pin_enabled": True,          # Bật/tắt yêu cầu mã PIN
-    "pin_code": "1234",           # Mã PIN do người dùng TỰ ĐẶT
+    "pin_code": "",               # Mã PIN riêng từng PC (sinh ngẫu nhiên lần đầu, user đổi tùy ý)
     "port": 53317,
     "device_name": "",
 }
@@ -53,11 +66,14 @@ class ConfigManager:
                         data.update(loaded)
                 except Exception:
                     pass
+            if not data.get("node_id"):
+                data["node_id"] = _generate_node_id()
+            if not data.get("pin_code"):
+                data["pin_code"] = _generate_unique_pin()
             if not data.get("save_dir"):
                 data["save_dir"] = _default_save_dir()
             if not data.get("device_name"):
-                data["device_name"] = socket.gethostname() or "Send2All-PC"
-            # Ensure save directory exists
+                data["device_name"] = socket.gethostname() or f"Send2All-{data['node_id']}"
             try:
                 Path(data["save_dir"]).mkdir(parents=True, exist_ok=True)
             except Exception:
@@ -93,6 +109,9 @@ class ConfigManager:
             if "organize_by_month" in patch:
                 self._data["organize_by_month"] = bool(patch["organize_by_month"])
 
+            if "organize_by_device" in patch:
+                self._data["organize_by_device"] = bool(patch["organize_by_device"])
+
             if "pin_enabled" in patch:
                 self._data["pin_enabled"] = bool(patch["pin_enabled"])
 
@@ -106,8 +125,9 @@ class ConfigManager:
 
             if "device_name" in patch:
                 name = str(patch["device_name"]).strip()
-                if name:
-                    self._data["device_name"] = name[:48]
+                if not name:
+                    raise ValueError("Tên hiển thị của máy PC không được để trống.")
+                self._data["device_name"] = name[:48]
 
             if "port" in patch:
                 port = int(patch["port"])
@@ -122,7 +142,6 @@ class ConfigManager:
 def get_lan_ips() -> list[str]:
     """Return real non-loopback IPv4 addresses of this machine."""
     ips: list[str] = []
-    # Preferred outbound LAN interface
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.settimeout(0.5)

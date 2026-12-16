@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Send2All — Truyền dữ liệu Dòng thời gian</title>
+  <meta name="theme-color" content="#0B2545" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Send2All" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" />
+  <link rel="stylesheet" href="/shared.css" />
+  <style>
+    body {
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    /* Auth / Offline Screen */
+    .auth-wrap {
+      max-width: 420px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    .auth-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 14px auto;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(11, 37, 69, 0.22);
+    }
+    .auth-heading {
+      text-align: center;
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: var(--navy);
+    }
+    .auth-sub {
+      text-align: center;
+      margin: 0 0 18px 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 12px 0 6px 0;
+    }
+    .pin-input {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 6px;
+    }
+    .error-box {
+      margin-top: 12px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Info Strip */
+    .info-strip {
+      background: #EDF3FB;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .info-strip strong { font-weight: 700; }
+
+    /* Picker CTA */
+    .picker-bar {
+      padding: 12px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .picker-bar .btn-pick {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+
+    /* Month Section */
+    .month-section {
+      margin-bottom: 10px;
+    }
+    .month-header {
+      position: sticky;
+      top: calc(56px + var(--safe-top));
+      z-index: 20;
+      background: rgba(244, 246, 250, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .month-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .month-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* 3-col Media Grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+    }
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #DDE4EE;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tile-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      background: #E7EDF6;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .tile-placeholder .ext {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--navy-light);
+    }
+    .tile.selected::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--gold);
+      background: rgba(11, 37, 69, 0.24);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .tile-check {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 3;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(11, 37, 69, 0.42);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .tile.selected .tile-check {
+      background: var(--navy);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .tile-badge-tl {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      z-index: 3;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #fff;
+      background: rgba(11, 37, 69, 0.78);
+    }
+    .tile-badge-tl.dup {
+      background: rgba(22, 163, 74, 0.92);
+    }
+    .tile-badge-tl.done {
+      background: rgba(22, 163, 74, 0.95);
+    }
+    .tile-badge-tl.vid {
+      background: rgba(180, 83, 9, 0.9);
+    }
+    .tile-date {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      z-index: 3;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.58);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .tile-eye {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      z-index: 4;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(0, 0, 0, 0.62);
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Sticky Action Bar (above bottom tabs) */
+    .action-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(58px + var(--safe-bottom));
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -4px 14px rgba(11, 37, 69, 0.08);
+    }
+    .action-dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dock-info {
+      min-width: 0;
+    }
+    .dock-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .dock-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Navigation Tabs */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom)) 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active {
+      background: #EDF3FB;
+      color: var(--navy);
+    }
+
+    /* Empty state */
+    .empty-box {
+      text-align: center;
+      padding: 40px 22px;
+      color: var(--text-muted);
+    }
+    .empty-box .ico { font-size: 40px; margin-bottom: 8px; }
+    .empty-box h3 { margin: 0 0 6px 0; color: var(--navy); font-size: 16px; }
+    .empty-box p { margin: 0; font-size: 13.5px; }
+
+    /* Guide / Shortcut Tab */
+    .guide-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .code-box {
+      background: #0F1E36;
+      color: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      word-break: break-all;
+      margin: 8px 0;
+    }
+    .steps-list {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+    }
+    .steps-list li { margin-bottom: 7px; }
+
+    /* Preview Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 14, 28, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-top {
+      position: absolute;
+      top: calc(12px + var(--safe-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      gap: 10px;
+    }
+    .modal-media {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 10px;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/icon-192.png" alt="Send2All" />
+      <div class="brand-text">
+        <div class="brand-title">
+          Send2All <span class="ver-badge" id="hdrVersion">v2.0.0</span>
+        </div>
+        <div class="status-line">
+          <span class="dot offline" id="statusDot"></span>
+          <span id="statusText">Đang kiểm tra kết nối PC...</span>
+        </div>
+      </div>
+    </div>
+    <button id="btnDisconnect" class="btn btn-danger-soft hidden" onclick="disconnectNow()">
+      Ngắt kết nối
+    </button>
+  </header>
+
+  <!-- OFFLINE / AUTH VIEW -->
+  <main id="authView" class="auth-wrap">
+    <div class="card">
+      <img class="auth-logo" src="/assets/icon-192.png" alt="Send2All" />
+      <h1 class="auth-heading" id="authTitle">Kết nối với Send2All PC</h1>
+      <p class="auth-sub" id="authSub">Đang liên hệ máy tính trong mạng Wi-Fi...</p>
+
+      <div id="authForm" class="hidden">
+        <label class="field-label" for="inputDeviceName">Tên điện thoại của bạn</label>
+        <input id="inputDeviceName" class="input" type="text" maxlength="40" placeholder="VD: iPhone của tôi" />
+
+        <div id="pinGroup">
+          <label class="field-label" for="inputPin">Mã PIN bạn đã đặt trên PC</label>
+          <input id="inputPin" class="input pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" autocomplete="off" />
+        </div>
+
+        <button id="btnConnect" class="btn btn-primary" style="width:100%; margin-top:16px; padding:13px;" onclick="doConnect()">
+          Kết nối ngay (Phê duyệt 1 lần)
+        </button>
+      </div>
+
+      <div id="offlineRetry" class="hidden" style="margin-top:14px;">
+        <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="boot()">
+          Thử kết nối lại
+        </button>
+      </div>
+
+      <div id="authError" class="error-box hidden"></div>
+    </div>
+  </main>
+
+  <!-- CONNECTED MAIN APP -->
+  <main id="mainApp" class="hidden">
+    <!-- TAB 1: PHONE -> PC (SMART STAGING TIMELINE) -->
+    <section id="tabUpload">
+      <div class="info-strip">
+        <span id="uploadRuleHint">Tự động chia thư mục <strong>Năm-Tháng (YYYY-MM)</strong> trên PC</span>
+        <button id="btnClearStaging" class="btn btn-secondary btn-sm hidden" onclick="clearStaging()">Xóa danh sách</button>
+      </div>
+
+      <div class="picker-bar">
+        <input id="fileInput" type="file" multiple accept="image/*,video/*,*/*" class="hidden" />
+        <button class="btn btn-primary btn-pick" onclick="document.getElementById('fileInput').click()">
+          + Chọn ảnh / video từ điện thoại
+        </button>
+      </div>
+
+      <div id="stagingProgress" class="hidden" style="padding:10px 14px; background:#fff; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; margin-bottom:6px;">
+          <span id="uploadProgTitle">Đang gửi...</span>
+          <span id="uploadProgSpeed"></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="uploadProgBar"></div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span id="uploadProgDetail" style="font-size:12px; color:var(--text-muted);"></span>
+          <button id="btnAbortUpload" class="btn btn-danger-outline btn-sm" onclick="abortUpload()">Dừng gửi</button>
+        </div>
+      </div>
+
+      <div id="uploadChips" class="chips-bar hidden"></div>
+      <div id="uploadTimeline"></div>
+
+      <div id="uploadEmpty" class="empty-box">
+        <div class="ico">📅</div>
+        <h3>Dòng thời gian gửi ảnh sang PC</h3>
+        <p>
+          Bấm <strong>"+ Chọn ảnh / video từ điện thoại"</strong> để nạp ảnh vào hàng đợi.<br />
+          Send2All sẽ tự đọc ngày chụp thật, gom theo <strong>Năm - Tháng</strong>, lọc ảnh đã có trên PC và tự chia vào thư mục <strong>YYYY-MM</strong> trên máy tính.
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 2: PC -> PHONE (PC TIMELINE) -->
+    <section id="tabPc" class="hidden">
+      <div class="info-strip">
+        <span id="pcTimelineSummary">Kho trên PC: đang tải...</span>
+        <button class="btn btn-secondary btn-sm" onclick="loadPcTimeline()">Làm mới</button>
+      </div>
+
+      <div id="pcChips" class="chips-bar hidden"></div>
+      <div id="pcTimeline"></div>
+
+      <div id="pcEmpty" class="empty-box hidden">
+        <div class="ico">📂</div>
+        <h3>Thư mục trên PC đang trống</h3>
+        <p>Chưa có ảnh, video hay tệp nào trong thư mục bạn chỉ định trên PC.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: IOS SHORTCUTS & PWA INSTALL -->
+    <section id="tabGuide" class="hidden">
+      <div class="guide-wrap">
+        <div class="card">
+          <h2 class="card-title">1. Cài Send2All thành App trên iPhone (Không hết hạn 7 ngày)</h2>
+          <ol class="steps-list">
+            <li>Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone.</li>
+            <li>Bấm nút <strong>Chia sẻ (biểu tượng mũi tên lên)</strong> ở thanh dưới cùng.</li>
+            <li>Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> ➔ bấm <strong>Thêm</strong>.</li>
+            <li>Biểu tượng <strong>Send2All</strong> sẽ xuất hiện như ứng dụng thật và dùng vĩnh viễn.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">2. Phím tắt iOS: Tự động gửi cả tháng & Live Photo 2 dạng</h2>
+          <p style="margin:0 0 8px 0; font-size:13px; color:var(--text-muted);">
+            Vì Safari không cho web tự đọc Thư viện Ảnh iPhone, bạn có thể dùng ứng dụng <strong>Phím tắt (Shortcuts)</strong> có sẵn của Apple để tự lọc <strong>toàn bộ ảnh trong 1 tháng</strong> (và tách video Live Photo) bắn thẳng về đúng thư mục <strong>YYYY-MM</strong> trên PC:
+          </p>
+
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Địa chỉ API nhận tệp của PC:</div>
+          <div class="code-box" id="shortcutUrlBox">http://.../api/shortcut/upload</div>
+          <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('shortcutUrlBox').textContent)">
+            Sao chép URL API
+          </button>
+
+          <ol class="steps-list" style="margin-top:12px;">
+            <li>Mở ứng dụng <strong>Phím tắt (Shortcuts)</strong> trên iPhone ➔ bấm <strong>+</strong> tạo phím tắt mới đặt tên <em>"Gửi tháng này sang Send2All"</em>.</li>
+            <li>Thêm tác vụ <strong>"Tìm ảnh" (Find Photos)</strong> ➔ Thêm bộ lọc <strong>Ngày chụp</strong> (ví dụ: trong tháng gần nhất hoặc chọn khoảng ngày).</li>
+            <li>Thêm tác vụ <strong>"Lặp lại với từng mục" (Repeat with Each)</strong>.</li>
+            <li>Trong vòng lặp, thêm <strong>"Lấy nội dung của URL" (Get Contents of URL)</strong>:
+              <br />• URL: dán địa chỉ API ở trên.
+              <br />• Phương thức: <strong>POST</strong>.
+              <br />• Tiêu đề (Headers): <code>X-Send2All-Pin</code> = <em>Mã PIN bạn đặt trên PC</em>, <code>X-File-Name</code> = <em>Tên mục lặp</em>.
+              <br />• Nội dung yêu cầu (Request Body): chọn <strong>Tệp (File)</strong> ➔ chọn <em>Mục lặp (Repeat Item)</em>.
+            </li>
+            <li><em>(Tùy chọn xuất thêm Video Live Photo):</em> Trong vòng lặp, thêm kiểm tra nếu <strong>Mục lặp là Live Photo</strong> ➔ dùng tác vụ <strong>"Chuyển đổi ảnh/Tạo video từ ảnh"</strong> và gọi thêm 1 lệnh POST tương tự với đuôi <code>.mov</code>. PC sẽ tự đặt cả ảnh và video vào đúng thư mục <strong>YYYY-MM</strong>!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- STICKY ACTION DOCK -->
+    <div id="actionDock" class="action-dock hidden">
+      <div class="action-dock-row">
+        <div class="dock-info">
+          <div class="dock-count" id="dockCount">Đã chọn 0 tệp</div>
+          <div class="dock-sub" id="dockSub"></div>
+        </div>
+        <button id="btnDockAction" class="btn btn-gold" onclick="onDockAction()">Gửi sang PC</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM TABS -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navUpload" onclick="switchTab('upload')">
+        <span class="ico">⬆️</span>
+        <span>Đẩy lên PC</span>
+      </button>
+      <button class="nav-btn" id="navPc" onclick="switchTab('pc')">
+        <span class="ico">💻</span>
+        <span>Kho trên PC</span>
+      </button>
+      <button class="nav-btn" id="navGuide" onclick="switchTab('guide')">
+        <span class="ico">⚡</span>
+        <span>Phím tắt iOS</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- PREVIEW MODAL -->
+  <div id="previewModal" class="modal-backdrop hidden" onclick="closePreview(event)">
+    <div class="modal-top">
+      <span id="previewName" style="font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+      <div style="display:flex; gap:8px;">
+        <a id="previewDownload" class="btn btn-gold btn-sm" style="text-decoration:none;">Tải về</a>
+        <button class="btn btn-secondary btn-sm" onclick="closePreview()">Đóng</button>
+      </div>
+    </div>
+    <img id="previewImg" class="modal-media hidden" alt="preview" />
+    <video id="previewVid" class="modal-media hidden" controls playsinline></video>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/exif-lite.js"></script>
+  <script>
+    const TOKEN_KEY = "send2all_token_v2";
+    const DEVNAME_KEY = "send2all_devname_v2";
+
+    let serverInfo = null;
+    let authToken = localStorage.getItem(TOKEN_KEY) || "";
+    let activeTab = "upload";
+    let heartbeatTimer = null;
+
+    // Tab 1: Staging upload state
+    let stagedItems = []; // { key, file, name, size, type, takenMs, yearMonth, dateStr, selected, isDup, dupPath, uploaded, thumbUrl }
+    let uploadMonthFilter = "ALL";
+    let isUploading = false;
+    let currentXhr = null;
+    let abortRequested = false;
+
+    // Tab 2: PC Timeline state
+    let pcData = null;
+    let pcMonthFilter = "ALL";
+    let pcSelectedIds = new Set();
+
+    // Lazy thumbnail observer for mobile staging items (prevents iOS Safari RAM crash)
+    let thumbObserver = null;
+    function setupThumbObserver() {
+      if (thumbObserver) thumbObserver.disconnect();
+      thumbObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const img = entry.target;
+          const key = img.dataset.key;
+          const item = stagedItems.find((x) => x.key === key);
+          if (!item) continue;
+          if (entry.isIntersecting) {
+            if (!item.thumbUrl && item.type === "image") {
+              item.thumbUrl = URL.createObjectURL(item.file);
+            }
+            if (item.thumbUrl && img.src !== item.thumbUrl) {
+              img.src = item.thumbUrl;
+            }
+          }
+        }
+      }, { rootMargin: "200px 0px" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatBytes(b) {
+      if (!b || b < 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let i = 0;
+      let v = b;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function guessDeviceLabel() {
+      const saved = localStorage.getItem(DEVNAME_KEY);
+      if (saved) return saved;
+      const ua = navigator.userAgent || "";
+      if (/iPhone/i.test(ua)) return "iPhone";
+      if (/iPad/i.test(ua)) return "iPad";
+      if (/Android/i.test(ua)) return "Android";
+      return "Điện thoại";
+    }
+
+    function setHeaderStatus(online, text) {
+      const dot = document.getElementById("statusDot");
+      dot.className = "dot " + (online ? "online" : "offline");
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authError");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    // ---------- Boot & Connection ----------
+
+    async function boot() {
+      stopHeartbeat();
+      showAuthError("");
+      setHeaderStatus(false, "Đang kiểm tra kết nối PC...");
+      document.getElementById("offlineRetry").classList.add("hidden");
+      document.getElementById("shortcutUrlBox").textContent = `${location.origin}/api/shortcut/upload`;
+
+      try {
+        const res = await fetch("/api/info", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        serverInfo = await res.json();
+        document.getElementById("hdrVersion").textContent = "v" + serverInfo.version;
+      } catch (err) {
+        serverInfo = null;
+        setHeaderStatus(false, "OFFLINE — Không thấy máy tính PC");
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("btnDisconnect").classList.add("hidden");
+        document.getElementById("authForm").classList.add("hidden");
+        document.getElementById("offlineRetry").classList.remove("hidden");
+        document.getElementById("authTitle").textContent = "Máy tính PC đang OFFLINE";
+        document.getElementById("authSub").textContent = "Hãy mở ứng dụng Send2All Hub trên PC và đảm bảo 2 máy cùng mạng Wi-Fi.";
+        return;
+      }
+
+      // Check existing saved session token first
+      if (authToken) {
+        try {
+          const st = await fetch("/api/auth/status", {
+            headers: { "X-Send2All-Token": authToken },
+            cache: "no-store"
+          });
+          if (st.ok) {
+            const stData = await st.json();
+            enterConnectedApp(stData);
+            return;
+          }
+        } catch (_) {}
+        authToken = "";
+        localStorage.removeItem(TOKEN_KEY);
+      }
+
+      // Show login screen
+      document.getElementById("authView").classList.remove("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("btnDisconnect").classList.add("hidden");
+      document.getElementById("authForm").classList.remove("hidden");
+      document.getElementById("inputDeviceName").value = guessDeviceLabel();
+      document.getElementById("authTitle").textContent = `Kết nối tới ${serverInfo.device_name}`;
+
+      if (serverInfo.pin_enabled) {
+        document.getElementById("pinGroup").classList.remove("hidden");
+        document.getElementById("authSub").textContent = "Nhập mã PIN bạn đã đặt trên PC (chỉ cần nhập 1 lần).";
+        setHeaderStatus(false, `Chờ nhập PIN • ${serverInfo.device_name}`);
+      } else {
+        document.getElementById("pinGroup").classList.add("hidden");
+        document.getElementById("authSub").textContent = "PC đang tắt yêu cầu PIN. Bấm kết nối để bắt đầu ngay.";
+        setHeaderStatus(false, `Sẵn sàng kết nối • ${serverInfo.device_name}`);
+      }
+    }
+
+    async function doConnect() {
+      showAuthError("");
+      const btn = document.getElementById("btnConnect");
+      const devName = document.getElementById("inputDeviceName").value.trim() || guessDeviceLabel();
+      const pin = document.getElementById("inputPin").value.trim();
+      localStorage.setItem(DEVNAME_KEY, devName);
+
+      btn.disabled = true;
+      btn.textContent = "Đang xác thực...";
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin, device_name: devName })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showAuthError(data.error || "Kết nối thất bại.");
+          return;
+        }
+        authToken = data.token;
+        localStorage.setItem(TOKEN_KEY, authToken);
+        document.getElementById("inputPin").value = "";
+        enterConnectedApp(data);
+        showToast(`Đã kết nối với ${data.pc_name}`);
+      } catch (err) {
+        showAuthError("Không thể liên hệ máy tính PC. Kiểm tra lại Wi-Fi.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kết nối ngay (Phê duyệt 1 lần)";
+      }
+    }
+
+    function enterConnectedApp(info) {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("btnDisconnect").classList.remove("hidden");
+      setHeaderStatus(true, `ONLINE • ${info.pc_name}`);
+
+      const ruleEl = document.getElementById("uploadRuleHint");
+      if (info.organize_by_month) {
+        ruleEl.innerHTML = `Tự động chia <strong>YYYY-MM</strong> vào <strong>${escapeHtml(info.save_folder_name || "PC")}</strong>`;
+      } else {
+        ruleEl.innerHTML = `Lưu trực tiếp vào <strong>${escapeHtml(info.save_folder_name || "PC")}</strong>`;
+      }
+
+      startHeartbeat();
+      switchTab(activeTab);
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      heartbeatTimer = setInterval(async () => {
+        if (!authToken) return;
+        try {
+          const res = await fetch("/api/auth/status", {
+            headers: { "X-Send2All-Token": authToken },
+            cache: "no-store"
+          });
+          if (res.status === 401) {
+            authToken = "";
+            localStorage.removeItem(TOKEN_KEY);
+            showToast("Phiên đã bị ngắt từ PC hoặc đổi mã PIN");
+            boot();
+            return;
+          }
+          if (res.ok) {
+            const d = await res.json();
+            setHeaderStatus(true, `ONLINE • ${d.pc_name}`);
+          } else {
+            setHeaderStatus(false, "OFFLINE — Mất tín hiệu PC");
+          }
+        } catch (_) {
+          setHeaderStatus(false, "OFFLINE — Mất kết nối Wi-Fi/PC");
+        }
+      }, 6000);
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    async function disconnectNow() {
+      if (isUploading) abortUpload();
+      const tok = authToken;
+      authToken = "";
+      localStorage.removeItem(TOKEN_KEY);
+      stopHeartbeat();
+      if (tok) {
+        try {
+          await fetch("/api/auth/disconnect", {
+            method: "POST",
+            headers: { "X-Send2All-Token": tok }
+          });
+        } catch (_) {}
+      }
+      showToast("Đã ngắt kết nối với PC");
+      boot();
+    }
+
+    // ---------- Tabs ----------
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabUpload").classList.toggle("hidden", tab !== "upload");
+      document.getElementById("tabPc").classList.toggle("hidden", tab !== "pc");
+      document.getElementById("tabGuide").classList.toggle("hidden", tab !== "guide");
+
+      document.getElementById("navUpload").classList.toggle("active", tab === "upload");
+      document.getElementById("navPc").classList.toggle("active", tab === "pc");
+      document.getElementById("navGuide").classList.toggle("active", tab === "guide");
+
+      if (tab === "pc" && !pcData) {
+        loadPcTimeline();
+      }
+      updateActionDock();
+    }
+
+    // ---------- TAB 1: STAGING TIMELINE (PHONE -> PC) ----------
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (!files.length) return;
+
+      showToast(`Đang đọc ngày chụp ${files.length} tệp...`);
+      const newlyAdded = [];
+
+      for (const file of files) {
+        const key = `${file.name}__${file.size}__${file.lastModified}`;
+        if (stagedItems.some((x) => x.key === key)) continue;
+
+        const { date } = await window.Send2AllExif.extractCaptureDate(file);
+        const ym = window.Send2AllExif.formatYearMonth(date);
+        const dd = String(date.getDate()).padStart(2, "0");
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        const lower = file.name.toLowerCase();
+        const type = (file.type && file.type.startsWith("video/")) || /\.(mp4|mov|m4v|mkv|webm|3gp)$/i.test(lower)
+          ? "video"
+          : (file.type && file.type.startsWith("image/")) || /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i.test(lower)
+          ? "image"
+          : "file";
+
+        const item = {
+          key,
+          file,
+          name: file.name,
+          size: file.size,
+          type,
+          takenMs: date.getTime(),
+          yearMonth: ym,
+          dateStr: `${dd}/${mm}`,
+          selected: true,
+          isDup: false,
+          dupPath: "",
+          uploaded: false,
+          thumbUrl: null
+        };
+        stagedItems.push(item);
+        newlyAdded.push(item);
+      }
+
+      // Sort newest capture date first
+      stagedItems.sort((a, b) => b.takenMs - a.takenMs);
+
+      // Check duplicates against PC
+      if (newlyAdded.length && authToken) {
+        try {
+          const res = await fetch("/api/upload/check", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Send2All-Token": authToken
+            },
+            body: JSON.stringify({
+              files: newlyAdded.map((x) => ({
+                key: x.key,
+                name: x.name,
+                size: x.size,
+                year_month: x.yearMonth
+              }))
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const existing = data.existing || {};
+            let dupCount = 0;
+            for (const item of newlyAdded) {
+              if (existing[item.key]) {
+                item.isDup = true;
+                item.dupPath = existing[item.key];
+                item.selected = false; // Auto-uncheck files already on PC
+                dupCount++;
+              }
+            }
+            if (dupCount > 0) {
+              showToast(`Đã lọc bỏ tích sẵn ${dupCount} tệp đã có trên PC`);
+            }
+          }
+        } catch (_) {}
+      }
+
+      renderUploadTimeline();
+    });
+
+    function clearStaging() {
+      if (isUploading) return;
+      for (const item of stagedItems) {
+        if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+      }
+      stagedItems = [];
+      uploadMonthFilter = "ALL";
+      renderUploadTimeline();
+    }
+
+    function getUploadGroups() {
+      const map = new Map();
+      for (const item of stagedItems) {
+        if (!map.has(item.yearMonth)) map.set(item.yearMonth, []);
+        map.get(item.yearMonth).push(item);
+      }
+      const months = Array.from(map.keys()).sort((a, b) => b.localeCompare(a));
+      return { months, map };
+    }
+
+    function toggleUploadMonth(ym) {
+      const { map } = getUploadGroups();
+      const items = map.get(ym) || [];
+      const allSelected = items.length > 0 && items.every((x) => x.selected);
+      for (const item of items) {
+        item.selected = !allSelected;
+      }
+      renderUploadTimeline();
+    }
+
+    function toggleUploadItem(key) {
+      const item = stagedItems.find((x) => x.key === key);
+      if (!item) return;
+      item.selected = !item.selected;
+      renderUploadTimeline();
+    }
+
+    function renderUploadTimeline() {
+      const chipsEl = document.getElementById("uploadChips");
+      const listEl = document.getElementById("uploadTimeline");
+      const emptyEl = document.getElementById("uploadEmpty");
+      const clearBtn = document.getElementById("btnClearStaging");
+
+      if (!stagedItems.length) {
+        chipsEl.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        listEl.innerHTML = "";
+        updateActionDock();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      clearBtn.classList.remove("hidden");
+
+      const { months, map } = getUploadGroups();
+      if (uploadMonthFilter !== "ALL" && !map.has(uploadMonthFilter)) {
+        uploadMonthFilter = "ALL";
+      }
+
+      // Render Month Filter Chips
+      chipsEl.classList.remove("hidden");
+      chipsEl.innerHTML =
+        `<button class="chip ${uploadMonthFilter === "ALL" ? "active" : ""}" onclick="setUploadFilter('ALL')">Tất cả (${stagedItems.length})</button>` +
+        months.map((ym) => {
+          const cnt = map.get(ym).length;
+          return `<button class="chip ${uploadMonthFilter === ym ? "active" : ""}" onclick="setUploadFilter('${ym}')">${window.Send2AllExif.formatShortMonth(ym)} (${cnt})</button>`;
+        }).join("");
+
+      const visibleMonths = uploadMonthFilter === "ALL" ? months : [uploadMonthFilter];
+
+      setupThumbObserver();
+      listEl.innerHTML = visibleMonths.map((ym) => {
+        const items = map.get(ym);
+        const selCount = items.filter((x) => x.selected).length;
+        const allSel = items.length > 0 && selCount === items.length;
+        const totalSz = items.reduce((s, x) => s + x.size, 0);
+
+        const tilesHtml = items.map((item) => {
+          const badge = item.uploaded
+            ? `<span class="tile-badge-tl done">✓ Đã gửi</span>`
+            : item.isDup
+            ? `<span class="tile-badge-tl dup">Đã có PC</span>`
+            : item.type === "video"
+            ? `<span class="tile-badge-tl vid">VIDEO</span>`
+            : "";
+
+          const ext = (item.name.split(".").pop() || "FILE").toUpperCase().slice(0, 5);
+          const mediaHtml = item.type === "image"
+            ? `<img class="lazy-stage-img" data-key="${escapeAttr(item.key)}" alt="" />`
+            : `<div class="tile-placeholder"><div class="ext">${escapeHtml(ext)}</div><div>${escapeHtml(item.name.slice(0, 22))}</div></div>`;
+
+          return `
+            <div class="tile ${item.selected ? "selected" : ""}" onclick="toggleUploadItem('${escapeJs(item.key)}')">
+              ${mediaHtml}
+              ${badge}
+              <span class="tile-check">${item.selected ? "✓" : ""}</span>
+              <span class="tile-date">${item.dateStr}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="month-section">
+            <div class="month-header">
+              <div>
+                <div class="month-title">${window.Send2AllExif.formatMonthLabel(ym)}</div>
+                <div class="month-meta">Đã chọn ${selCount}/${items.length} • ${formatBytes(totalSz)}</div>
+              </div>
+              <button class="btn ${allSel ? "btn-primary" : "btn-secondary"} btn-sm" onclick="toggleUploadMonth('${ym}')">
+                ${allSel ? "Bỏ chọn cả tháng" : "✓ Chọn cả tháng"}
+              </button>
+            </div>
+            <div class="media-grid">${tilesHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".lazy-stage-img").forEach((img) => thumbObserver.observe(img));
+      updateActionDock();
+    }
+
+    function setUploadFilter(ym) {
+      uploadMonthFilter = ym;
+      renderUploadTimeline();
+    }
+
+    // Sequential memory-safe upload queue
+    async function startUpload() {
+      const queue = stagedItems.filter((x) => x.selected && !x.uploaded);
+      if (!queue.length) {
+        showToast("Hãy chọn ít nhất 1 tệp chưa gửi");
+        return;
+      }
+      isUploading = true;
+      abortRequested = false;
+      document.getElementById("stagingProgress").classList.remove("hidden");
+      document.getElementById("btnClearStaging").disabled = true;
+      updateActionDock();
+
+      let doneCount = 0;
+      let skippedCount = 0;
+      let failCount = 0;
+      const totalBytes = queue.reduce((s, x) => s + x.size, 0);
+      let uploadedBeforeCurrent = 0;
+      const startTime = performance.now();
+
+      for (let i = 0; i < queue.length; i++) {
+        if (abortRequested) break;
+        const item = queue[i];
+        document.getElementById("uploadProgTitle").textContent = `Đang gửi ${i + 1}/${queue.length}: ${item.name}`;
+        document.getElementById("uploadProgDetail").textContent = `Thư mục đích: ${item.yearMonth}/ • ${formatBytes(item.size)}`;
+
+        try {
+          const res = await uploadSingleFile(item, (loaded) => {
+            const overall = uploadedBeforeCurrent + loaded;
+            const pct = totalBytes > 0 ? Math.min(100, (overall / totalBytes) * 100) : 100;
+            document.getElementById("uploadProgBar").style.width = pct.toFixed(1) + "%";
+            const elapsed = Math.max(0.2, (performance.now() - startTime) / 1000);
+            const mbps = (overall / (1024 * 1024)) / elapsed;
+            document.getElementById("uploadProgSpeed").textContent = `${pct.toFixed(0)}% • ${mbps.toFixed(1)} MB/s`;
+          });
+          uploadedBeforeCurrent += item.size;
+          if (res.skipped) {
+            item.isDup = true;
+            item.selected = false;
+            skippedCount++;
+          } else {
+            item.uploaded = true;
+            item.isDup = true;
+            item.dupPath = res.rel_path || "";
+            item.selected = false;
+            doneCount++;
+          }
+        } catch (err) {
+          if (abortRequested) break;
+          failCount++;
+          if (err && err.status === 401) {
+            showToast("Phiên hết hạn, vui lòng kết nối lại");
+            isUploading = false;
+            boot();
+            return;
+          }
+        }
+      }
+
+      isUploading = false;
+      currentXhr = null;
+      document.getElementById("btnClearStaging").disabled = false;
+      document.getElementById("stagingProgress").classList.add("hidden");
+      document.getElementById("uploadProgBar").style.width = "0%";
+
+      renderUploadTimeline();
+      pcData = null; // Force PC timeline refresh next time tab 2 is opened
+
+      if (abortRequested) {
+        showToast(`Đã dừng. Đã gửi ${doneCount} tệp.`);
+      } else {
+        const parts = [`Đã lưu ${doneCount} tệp lên PC`];
+        if (skippedCount) parts.push(`bỏ qua ${skippedCount} trùng`);
+        if (failCount) parts.push(`${failCount} lỗi`);
+        showToast(parts.join(" • "));
+      }
+    }
+
+    function uploadSingleFile(item, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        currentXhr = xhr;
+        xhr.open("POST", "/api/upload", true);
+        xhr.setRequestHeader("X-Send2All-Token", authToken);
+        xhr.setRequestHeader("X-File-Name", encodeURIComponent(item.name));
+        xhr.setRequestHeader("X-Taken-At", String(item.takenMs));
+        xhr.setRequestHeader("X-Skip-Duplicate", item.isDup ? "0" : "1");
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && onProgress) onProgress(ev.loaded);
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { resolve(JSON.parse(xhr.responseText)); }
+            catch (_) { resolve({ ok: true }); }
+          } else {
+            reject({ status: xhr.status, message: xhr.responseText });
+          }
+        };
+        xhr.onerror = () => reject({ status: 0, message: "Network error" });
+        xhr.onabort = () => reject({ status: -1, message: "Aborted" });
+        xhr.send(item.file);
+      });
+    }
+
+    function abortUpload() {
+      abortRequested = true;
+      if (currentXhr) currentXhr.abort();
+    }
+
+    // ---------- TAB 2: PC TIMELINE (PC -> PHONE) ----------
+
+    async function loadPcTimeline() {
+      const sumEl = document.getElementById("pcTimelineSummary");
+      sumEl.textContent = "Đang quét kho trên PC...";
+      try {
+        const res = await fetch("/api/pc/timeline", {
+          headers: { "X-Send2All-Token": authToken },
+          cache: "no-store"
+        });
+        if (res.status === 401) { boot(); return; }
+        pcData = await res.json();
+        pcSelectedIds.clear();
+        renderPcTimeline();
+      } catch (_) {
+        sumEl.textContent = "Không tải được danh sách từ PC";
+      }
+    }
+
+    function setPcFilter(ym) {
+      pcMonthFilter = ym;
+      renderPcTimeline();
+    }
+
+    function togglePcItem(id) {
+      if (pcSelectedIds.has(id)) pcSelectedIds.delete(id);
+      else pcSelectedIds.add(id);
+      renderPcTimeline();
+    }
+
+    function togglePcMonth(ym) {
+      if (!pcData) return;
+      const grp = pcData.groups.find((g) => g.year_month === ym);
+      if (!grp) return;
+      const allSel = grp.items.length > 0 && grp.items.every((x) => pcSelectedIds.has(x.id));
+      for (const item of grp.items) {
+        if (allSel) pcSelectedIds.delete(item.id);
+        else pcSelectedIds.add(item.id);
+      }
+      renderPcTimeline();
+    }
+
+    function renderPcTimeline() {
+      const sumEl = document.getElementById("pcTimelineSummary");
+      const chipsEl = document.getElementById("pcChips");
+      const listEl = document.getElementById("pcTimeline");
+      const emptyEl = document.getElementById("pcEmpty");
+
+      if (!pcData || !pcData.total_files) {
+        sumEl.textContent = "Kho trên PC: 0 tệp";
+        chipsEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        listEl.innerHTML = "";
+        updateActionDock();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      sumEl.innerHTML = `Kho PC: <strong>${pcData.total_files} tệp</strong> (${formatBytes(pcData.total_size)})`;
+
+      if (pcMonthFilter !== "ALL" && !pcData.months.includes(pcMonthFilter)) {
+        pcMonthFilter = "ALL";
+      }
+
+      chipsEl.classList.remove("hidden");
+      chipsEl.innerHTML =
+        `<button class="chip ${pcMonthFilter === "ALL" ? "active" : ""}" onclick="setPcFilter('ALL')">Tất cả (${pcData.total_files})</button>` +
+        pcData.groups.map((g) =>
+          `<button class="chip ${pcMonthFilter === g.year_month ? "active" : ""}" onclick="setPcFilter('${g.year_month}')">${window.Send2AllExif.formatShortMonth(g.year_month)} (${g.count})</button>`
+        ).join("");
+
+      const visibleGroups = pcMonthFilter === "ALL"
+        ? pcData.groups
+        : pcData.groups.filter((g) => g.year_month === pcMonthFilter);
+
+      const tokQ = encodeURIComponent(authToken);
+
+      listEl.innerHTML = visibleGroups.map((grp) => {
+        const selCount = grp.items.filter((x) => pcSelectedIds.has(x.id)).length;
+        const allSel = grp.items.length > 0 && selCount === grp.items.length;
+
+        const tilesHtml = grp.items.map((item) => {
+          const isSel = pcSelectedIds.has(item.id);
+          const ext = (item.name.split(".").pop() || "FILE").toUpperCase().slice(0, 5);
+          const mediaHtml = item.has_thumb
+            ? `<img loading="lazy" src="/api/pc/thumb/${item.id}?token=${tokQ}" alt="" />`
+            : `<div class="tile-placeholder"><div class="ext">${escapeHtml(ext)}</div><div>${escapeHtml(item.name.slice(0, 22))}</div></div>`;
+          const badge = item.type === "video" ? `<span class="tile-badge-tl vid">VIDEO</span>` : "";
+
+          return `
+            <div class="tile ${isSel ? "selected" : ""}" onclick="togglePcItem('${item.id}')">
+              ${mediaHtml}
+              ${badge}
+              <span class="tile-check">${isSel ? "✓" : ""}</span>
+              <span class="tile-date">${item.date_str.slice(0, 5)}</span>
+              <button class="tile-eye" title="Xem" onclick="event.stopPropagation(); openPreview('${item.id}', '${escapeJs(item.name)}', '${item.type}')">👁</button>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="month-section">
+            <div class="month-header">
+              <div>
+                <div class="month-title">${window.Send2AllExif.formatMonthLabel(grp.year_month)}</div>
+                <div class="month-meta">Đã chọn ${selCount}/${grp.count} • ${formatBytes(grp.total_size)}</div>
+              </div>
+              <button class="btn ${allSel ? "btn-primary" : "btn-secondary"} btn-sm" onclick="togglePcMonth('${grp.year_month}')">
+                ${allSel ? "Bỏ chọn cả tháng" : "✓ Chọn cả tháng"}
+              </button>
+            </div>
+            <div class="media-grid">${tilesHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      updateActionDock();
+    }
+
+    function openPreview(id, name, type) {
+      const tokQ = encodeURIComponent(authToken);
+      const url = `/api/pc/file/${id}?token=${tokQ}`;
+      const dlUrl = `/api/pc/file/${id}?download=1&token=${tokQ}`;
+      document.getElementById("previewName").textContent = name;
+      document.getElementById("previewDownload").href = dlUrl;
+
+      const img = document.getElementById("previewImg");
+      const vid = document.getElementById("previewVid");
+      img.classList.add("hidden");
+      vid.classList.add("hidden");
+      vid.pause();
+      vid.removeAttribute("src");
+
+      if (type === "video") {
+        vid.src = url;
+        vid.classList.remove("hidden");
+      } else {
+        img.src = url;
+        img.classList.remove("hidden");
+      }
+      document.getElementById("previewModal").classList.remove("hidden");
+    }
+
+    function closePreview(ev) {
+      if (ev && ev.target && ev.target.id !== "previewModal") return;
+      const vid = document.getElementById("previewVid");
+      vid.pause();
+      vid.removeAttribute("src");
+      document.getElementById("previewModal").classList.add("hidden");
+    }
+
+    function downloadSelectedFromPc() {
+      const ids = Array.from(pcSelectedIds);
+      if (!ids.length) return;
+      const tokQ = encodeURIComponent(authToken);
+      if (ids.length === 1) {
+        window.location.href = `/api/pc/file/${ids[0]}?download=1&token=${tokQ}`;
+        showToast("Đang tải tệp về điện thoại...");
+      } else {
+        const label = pcMonthFilter !== "ALL" ? pcMonthFilter : `${ids.length}-files`;
+        const url = `/api/pc/download-zip?ids=${encodeURIComponent(ids.join(","))}&label=${encodeURIComponent(label)}&token=${tokQ}`;
+        window.location.href = url;
+        showToast(`Đang nén & tải ${ids.length} tệp dạng ZIP...`);
+      }
+    }
+
+    // ---------- Action Dock ----------
+
+    function updateActionDock() {
+      const dock = document.getElementById("actionDock");
+      const cntEl = document.getElementById("dockCount");
+      const subEl = document.getElementById("dockSub");
+      const btn = document.getElementById("btnDockAction");
+
+      if (activeTab === "upload") {
+        const sel = stagedItems.filter((x) => x.selected && !x.uploaded);
+        if (!sel.length || isUploading) {
+          dock.classList.add("hidden");
+          return;
+        }
+        const totalBytes = sel.reduce((s, x) => s + x.size, 0);
+        const months = new Set(sel.map((x) => x.yearMonth)).size;
+        cntEl.textContent = `Đã chọn ${sel.length} tệp (${formatBytes(totalBytes)})`;
+        subEl.textContent = `Phân vào ${months} thư mục Năm-Tháng trên PC`;
+        btn.textContent = "Gửi sang PC";
+        btn.disabled = false;
+        dock.classList.remove("hidden");
+      } else if (activeTab === "pc") {
+        const count = pcSelectedIds.size;
+        if (!count || !pcData) {
+          dock.classList.add("hidden");
+          return;
+        }
+        let totalBytes = 0;
+        for (const g of pcData.groups) {
+          for (const it of g.items) {
+            if (pcSelectedIds.has(it.id)) totalBytes += it.size;
+          }
+        }
+        cntEl.textContent = `Đã chọn ${count} tệp (${formatBytes(totalBytes)})`;
+        subEl.textContent = count === 1 ? "Tải trực tiếp tệp gốc" : "Tải gọn thành 1 tệp ZIP";
+        btn.textContent = count === 1 ? "Tải về máy" : "Tải ZIP về máy";
+        btn.disabled = false;
+        dock.classList.remove("hidden");
+      } else {
+        dock.classList.add("hidden");
+      }
+    }
+
+    function onDockAction() {
+      if (activeTab === "upload") startUpload();
+      else if (activeTab === "pc") downloadSelectedFromPc();
+    }
+
+    // ---------- Helpers ----------
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Đã sao chép vào bộ nhớ tạm");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Đã sao chép");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+    function escapeJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    // Register Service Worker only in secure contexts (localhost / HTTPS)
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    // Allow Enter key on PIN input
+    document.getElementById("inputPin").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doConnect();
+    });
+
+    boot();
+  </script>
+</body>
+</html>

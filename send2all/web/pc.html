@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send2All Hub — Bảng điều khiển Windows PC</title>
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" />
+  <link rel="stylesheet" href="/shared.css" />
+  <style>
+    .container {
+      max-width: 1080px;
+      margin: 20px auto 40px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .url-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0F1E36;
+      color: #F8FAFC;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14.5px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+    .row-between:last-child { border-bottom: none; }
+
+    .label-main {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .label-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .folder-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .folder-row .input {
+      flex: 1;
+      font-size: 13.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .path-preview {
+      margin-top: 8px;
+      padding: 8px 11px;
+      background: var(--gold-soft);
+      border: 1px solid #F3DC99;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #7A5200;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .pin-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .device-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .device-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .device-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .log-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border-left: 3px solid var(--navy);
+      font-size: 12.5px;
+    }
+    .log-item.upload { border-left-color: var(--ok); }
+    .log-item.disconnect { border-left-color: var(--danger); }
+    .log-item.config { border-left-color: var(--gold); }
+    .log-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .empty-inline {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/icon-192.png" alt="Send2All" />
+      <div class="brand-text">
+        <div class="brand-title">
+          Send2All Hub <span class="ver-badge" id="pcVersion">v2.0.0</span>
+        </div>
+        <div class="status-line">
+          <span class="dot online" id="pcDot"></span>
+          <span id="pcStatusText">Đang tải thông tin máy chủ LAN...</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">Mở thử giao diện Mobile</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LEFT COLUMN: CONNECTION + STORAGE + PIN -->
+    <div class="stack">
+      <!-- CONNECTION INFO -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>1. Mở trên iPhone / Android (Cùng Wi-Fi)</span>
+          <span class="pill pill-ok">PWA vĩnh viễn</span>
+        </h2>
+        <p class="label-sub" style="margin:0 0 10px 0;">
+          Mở địa chỉ bên dưới bằng <strong>Safari (iPhone)</strong> hoặc <strong>Chrome (Android)</strong>. Có thể bấm <em>Thêm vào màn hình chính</em> để dùng như App thật, không bao giờ hết hạn 7 ngày.
+        </p>
+        <div id="lanUrlsWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="localHostnameHint" class="label-sub" style="margin-top:8px;"></div>
+      </section>
+
+      <!-- STORAGE & YYYY-MM ORGANIZER -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>2. Thư mục lưu trên PC & Chia Năm - Tháng</span>
+          <button class="btn btn-secondary btn-sm" onclick="openFolder()">Mở thư mục</button>
+        </h2>
+
+        <div class="label-main">Thư mục gốc bạn chỉ định trên PC</div>
+        <div class="folder-row">
+          <input id="inputSaveDir" class="input" type="text" placeholder="VD: D:\AnhGiaDinh" />
+          <button class="btn btn-secondary" onclick="pickFolder()">Chọn thư mục...</button>
+        </div>
+
+        <div class="row-between" style="margin-top:10px;">
+          <div>
+            <div class="label-main">Tự động chia thư mục Năm - Tháng chụp (YYYY-MM)</div>
+            <div class="label-sub">Đọc ngày chụp thật từ ảnh (EXIF) và video (.MOV/.MP4) rồi tự tạo thư mục con</div>
+          </div>
+          <label class="switch">
+            <input id="toggleOrgMonth" type="checkbox" checked onchange="updatePathPreview()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="path-preview" id="pathPreview"></div>
+
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="saveStorageSettings()">Lưu cài đặt thư mục</button>
+        </div>
+      </section>
+
+      <!-- USER-CONFIGURED PIN -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>3. Mã PIN ghép đôi (Do bạn tự đặt)</span>
+          <span class="pill pill-navy" id="pinStatePill">Đang bật</span>
+        </h2>
+
+        <div class="row-between">
+          <div>
+            <div class="label-main">Yêu cầu mã PIN khi điện thoại kết nối lần đầu</div>
+            <div class="label-sub">Điện thoại chỉ cần nhập 1 lần duy nhất cho đến khi bạn đổi PIN hoặc bấm Ngắt kết nối</div>
+          </div>
+          <label class="switch">
+            <input id="togglePinEnabled" type="checkbox" checked onchange="onTogglePinUi()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="pinEditArea" style="margin-top:10px;">
+          <div class="label-main">Mã PIN của bạn (4 – 16 ký tự)</div>
+          <div class="pin-row">
+            <input id="inputPinCode" class="input" type="password" maxlength="16" placeholder="Nhập mã PIN bạn muốn đặt" style="font-size:17px; font-weight:700; letter-spacing:3px;" />
+            <button class="btn btn-secondary" type="button" onclick="toggleShowPin()" id="btnShowPin">Hiện</button>
+            <button class="btn btn-primary" type="button" onclick="savePinSettings()">Lưu PIN</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: REAL CONNECTED DEVICES + REAL LOGS -->
+    <div class="stack">
+      <section class="card">
+        <h2 class="card-title">
+          <span>Thiết bị đang kết nối (<span id="deviceCount">0</span>)</span>
+          <button id="btnKickAll" class="btn btn-danger-outline btn-sm hidden" onclick="disconnectAll()">Ngắt tất cả</button>
+        </h2>
+        <div id="sessionsList"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>Nhật ký nhận tệp & hoạt động thật</span>
+          <span class="pill pill-navy" id="logCountPill">0 mục</span>
+        </h2>
+        <div id="logsList" class="log-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentState = null;
+    let firstLoad = true;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatBytes(b) {
+      if (!b || b < 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let i = 0, v = b;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString("vi-VN", { hour12: false });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function updatePathPreview() {
+      const dir = (document.getElementById("inputSaveDir").value || "").trim().replace(/[\\/]+$/, "");
+      const org = document.getElementById("toggleOrgMonth").checked;
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const sample = org
+        ? `${dir}\\${ym}\\IMG_20261216.HEIC`
+        : `${dir}\\IMG_20261216.HEIC`;
+      document.getElementById("pathPreview").textContent = "Ví dụ đường dẫn lưu thật: " + sample;
+    }
+
+    function onTogglePinUi() {
+      const enabled = document.getElementById("togglePinEnabled").checked;
+      document.getElementById("pinStatePill").textContent = enabled ? "Đang bật" : "Đã tắt";
+      document.getElementById("pinStatePill").className = "pill " + (enabled ? "pill-navy" : "pill-warn");
+      document.getElementById("inputPinCode").disabled = !enabled;
+    }
+
+    function toggleShowPin() {
+      const inp = document.getElementById("inputPinCode");
+      const btn = document.getElementById("btnShowPin");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Ẩn";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Hiện";
+      }
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Đã sao chép: " + text);
+      } catch (_) {
+        showToast("Không sao chép tự động được, hãy bôi đen copy");
+      }
+    }
+
+    async function refreshState() {
+      try {
+        const res = await fetch("/api/admin/state", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        currentState = data;
+
+        document.getElementById("pcVersion").textContent = "v" + data.version;
+        document.getElementById("pcDot").className = "dot online";
+        document.getElementById("pcStatusText").textContent =
+          `ONLINE • ${data.config.device_name} • Cổng ${data.config.port}`;
+
+        // Populate form fields only on first load so we don't overwrite user typing
+        if (firstLoad) {
+          firstLoad = false;
+          document.getElementById("inputSaveDir").value = data.config.save_dir || "";
+          document.getElementById("toggleOrgMonth").checked = !!data.config.organize_by_month;
+          document.getElementById("togglePinEnabled").checked = !!data.config.pin_enabled;
+          document.getElementById("inputPinCode").value = data.config.pin_code || "";
+          updatePathPreview();
+          onTogglePinUi();
+        }
+
+        // LAN URLs
+        const urlsWrap = document.getElementById("lanUrlsWrap");
+        if (data.lan_urls && data.lan_urls.length) {
+          urlsWrap.innerHTML = data.lan_urls.map((u) => `
+            <div class="url-box">
+              <span>${escapeHtml(u)}</span>
+              <button class="btn btn-gold btn-sm" onclick="copyText('${u}')">Sao chép</button>
+            </div>
+          `).join("");
+        } else {
+          urlsWrap.innerHTML = `<div class="empty-inline">Không tìm thấy địa chỉ IP mạng LAN. Hãy kiểm tra kết nối Wi-Fi/Ethernet của PC.</div>`;
+        }
+
+        document.getElementById("localHostnameHint").innerHTML = data.local_hostname_url
+          ? `Địa chỉ tên máy (nếu router hỗ trợ mDNS): <code>${escapeHtml(data.local_hostname_url)}</code>`
+          : "";
+
+        // Connected devices (REAL ONLY)
+        const sessions = data.sessions || [];
+        document.getElementById("deviceCount").textContent = String(sessions.length);
+        document.getElementById("btnKickAll").classList.toggle("hidden", sessions.length === 0);
+
+        const sessEl = document.getElementById("sessionsList");
+        if (!sessions.length) {
+          sessEl.innerHTML = `<div class="empty-inline">Chưa có điện thoại nào kết nối.<br />Hãy mở địa chỉ LAN ở bên trái trên Safari/Chrome của điện thoại.</div>`;
+        } else {
+          sessEl.innerHTML = sessions.map((s) => `
+            <div class="device-item">
+              <div>
+                <div class="device-name">
+                  <span class="dot ${s.online ? "online" : "offline"}"></span>
+                  ${escapeHtml(s.device_name)}
+                  <span class="pill ${s.online ? "pill-ok" : "pill-warn"}">${s.online ? "ONLINE" : "Tạm ẩn"}</span>
+                </div>
+                <div class="device-meta">
+                  IP: ${escapeHtml(s.ip)} • Đã gửi: ${s.files_uploaded} tệp (${formatBytes(s.bytes_uploaded)})
+                </div>
+              </div>
+              <button class="btn btn-danger-outline btn-sm" onclick="kickDevice('${s.id}')">Ngắt</button>
+            </div>
+          `).join("");
+        }
+
+        // Real transfer logs
+        const logs = data.logs || [];
+        document.getElementById("logCountPill").textContent = `${logs.length} mục`;
+        const logsEl = document.getElementById("logsList");
+        if (!logs.length) {
+          logsEl.innerHTML = `<div class="empty-inline">Chưa có hoạt động truyền tệp nào trong phiên này.</div>`;
+        } else {
+          logsEl.innerHTML = logs.map((l) => `
+            <div class="log-item ${escapeHtml(l.kind)}">
+              <span class="log-time">${formatTime(l.ts)}</span>
+              <span>${escapeHtml(l.message)}</span>
+              ${l.size ? `<span style="color:var(--text-muted); margin-left:6px;">(${formatBytes(l.size)})</span>` : ""}
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        document.getElementById("pcDot").className = "dot offline";
+        document.getElementById("pcStatusText").textContent = "OFFLINE — Máy chủ Send2All Hub đã dừng";
+      }
+    }
+
+    async function pickFolder() {
+      showToast("Đang mở hộp thoại chọn thư mục Windows...");
+      try {
+        const res = await fetch("/api/admin/pick-folder", { method: "POST" });
+        const data = await res.json();
+        if (data.ok && !data.cancelled && data.save_dir) {
+          document.getElementById("inputSaveDir").value = data.save_dir;
+          updatePathPreview();
+          showToast("Đã chọn thư mục: " + data.save_dir);
+          refreshState();
+        }
+      } catch (_) {
+        showToast("Không mở được hộp thoại, bạn có thể dán đường dẫn trực tiếp");
+      }
+    }
+
+    async function openFolder() {
+      await fetch("/api/admin/open-folder", { method: "POST" });
+    }
+
+    async function saveStorageSettings() {
+      const save_dir = document.getElementById("inputSaveDir").value.trim();
+      const organize_by_month = document.getElementById("toggleOrgMonth").checked;
+      try {
+        const res = await fetch("/api/admin/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ save_dir, organize_by_month })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Lỗi lưu cài đặt");
+          return;
+        }
+        document.getElementById("inputSaveDir").value = data.config.save_dir;
+        updatePathPreview();
+        showToast("Đã lưu cài đặt thư mục thành công!");
+        refreshState();
+      } catch (_) {
+        showToast("Lỗi kết nối tới máy chủ PC");
+      }
+    }
+
+    async function savePinSettings() {
+      const pin_enabled = document.getElementById("togglePinEnabled").checked;
+      const pin_code = document.getElementById("inputPinCode").value.trim();
+      try {
+        const res = await fetch("/api/admin/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin_enabled, pin_code })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Lỗi lưu mã PIN");
+          return;
+        }
+        showToast(pin_enabled ? "Đã cập nhật mã PIN mới!" : "Đã tắt yêu cầu mã PIN!");
+        refreshState();
+      } catch (_) {
+        showToast("Lỗi kết nối tới máy chủ PC");
+      }
+    }
+
+    async function kickDevice(id) {
+      await fetch("/api/admin/kick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      showToast("Đã ngắt kết nối thiết bị");
+      refreshState();
+    }
+
+    async function disconnectAll() {
+      await fetch("/api/admin/disconnect-all", { method: "POST" });
+      showToast("Đã ngắt toàn bộ thiết bị");
+      refreshState();
+    }
+
+    document.getElementById("inputSaveDir").addEventListener("input", updatePathPreview);
+
+    refreshState();
+    setInterval(refreshState, 3000);
+  </script>
+</body>
+</html>

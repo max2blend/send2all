@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+.send2all_thumbs/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

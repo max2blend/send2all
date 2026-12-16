@@ -346,6 +346,24 @@ button, input {
 .coffee-btn:active { background: var(--gold); color: var(--navy); transform: scale(0.95); }
 .coffee-btn svg { width: 17px; height: 17px; }
 
+.lang-select {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  max-width: 124px;
+}
+.lang-select option {
+  background: var(--navy);
+  color: #fff;
+}
+
 .donate-backdrop {
   position: fixed;
   inset: 0;

@@ -1,43 +1,67 @@
-# Send2All Web Hub v2.2.0
+# Send2All Web Hub v2.3.0
 
-Ứng dụng cài đặt trên Windows PC kết hợp **PWA trên iPhone / Android** và **Tự động quét mạng Wi-Fi (LAN Auto-Discovery)** — truyền ảnh, video và tệp **2 chiều** theo **Dòng thời gian Năm - Tháng**, tự chia thư mục `YYYY-MM` theo ngày chụp thật và **không bao giờ hết hạn chứng chỉ 7 ngày trên iOS**.
+**Free, Ad-Free Cross-Platform LAN Photo & File Transfer Hub**  
+*Windows PC Installer + Permanent iOS/Android PWA + Auto Wi-Fi Discovery + Automatic `YYYY-MM` Photo Organization*
 
----
-
-## Tính năng chính
-
-1. **Bộ cài đặt Windows chính quy (`Send2All-v2.2.0-Setup.exe`) & Gỡ cài đặt sạch:**
-   - Cài đặt nhanh lên bất kỳ máy tính Windows nào, tự tạo **Shortcut `Send2All` ngoài Desktop & Start Menu** và tự động mở tường lửa Windows (TCP `53317` / UDP `53318`) để dùng ngay trong Wi-Fi.
-   - Bấm đúp biểu tượng `Send2All` để khởi chạy (nếu đang chạy sẵn sẽ tự mở ngay Bảng điều khiển, không lỗi trùng cổng).
-   - Hỗ trợ **Gỡ cài đặt (Uninstall)** hoàn chỉnh qua Windows *Settings ➔ Apps* hoặc *Control Panel*, tự đóng tiến trình và dọn sạch quy tắc tường lửa.
-
-2. **Tự động quét & chia sẻ giữa mọi máy Send2All trong cùng mạng Wi-Fi (UDP 53318):**
-   - Cài Send2All trên nhiều máy tính cùng mạng Wi-Fi ➔ bấm **"Quét mạng Wi-Fi"** để tự động phát hiện tất cả các máy đang bật.
-   - Bấm **"Gửi / Mở kho"** trên bất kỳ máy nào tìm thấy để kéo thả gửi tệp trực tiếp PC ➔ PC hoặc tải tệp từ máy kia (có bảo vệ bằng mã PIN riêng của từng máy).
-   - Ngay trên điện thoại (PWA) cũng có thể quét và chuyển nhanh giữa các máy PC trong Wi-Fi.
-
-3. **PWA trên iPhone & Android — Không cần cài IPA / Không hết hạn 7 ngày:**
-   - Mở địa chỉ LAN bằng Safari (iOS) hoặc Chrome (Android) ➔ bấm **Thêm vào màn hình chính** để dùng toàn màn hình với biểu tượng Send2All vĩnh viễn.
-   - Ghép đôi 1 lần bằng **mã PIN do bạn tự đặt trên PC** (hoặc tắt PIN), kèm **nút Ngắt kết nối ngay trên điện thoại**.
-
-4. **Tự động chia thư mục Năm - Tháng (`YYYY-MM`) & Dòng thời gian 2 chiều:**
-   - Tự đọc ngày chụp thật từ EXIF (`DateTimeOriginal`) / metadata video (`.MOV`/`.MP4`) và lưu gọn vào `<Thư mục bạn chỉ định>\YYYY-MM\`.
-   - **Điện thoại ➔ PC:** Dòng thời gian Năm - Tháng, thanh chip lọc tháng, **1 chạm chọn cả tháng**, tự lọc bỏ ảnh đã có trên PC (chống gửi trùng).
-   - **PC ➔ Điện thoại:** Duyệt kho PC theo Năm - Tháng với thumbnail nhẹ, **1 chạm chọn cả tháng**, tải lẻ hoặc tải gọn thành 1 file `.zip`.
-   - Tích hợp sẵn API `/api/shortcut/upload` cho **Apple Phím tắt (Shortcuts)** trên iOS.
-
-5. **An toàn chống trùng cho nhiều máy PC & nhiều điện thoại chung Wi-Fi:**
-   - Mỗi máy PC có **mã định danh riêng `#XXXX`**, **tên hiển thị tự đặt** và **mã PIN 6 số ngẫu nhiên riêng biệt** ngay khi cài đặt (tự do thay đổi sau đó).
-   - Mỗi điện thoại có mã định danh `device_id` bền vững không trùng nhau, hỗ trợ công tắc **Phân thư mục riêng theo từng thiết bị gửi** (`<Thư mục lưu>/<Tên điện thoại>/<YYYY-MM>/`).
-   - Tích hợp nút **☕ Ủng hộ ly cà phê (VietQR động chống giả mạo)** đồng bộ với hệ sinh thái `max2blend/Viewdwg`.
+[![Release Channel](https://img.shields.io/badge/Release-GitHub%20Releases-0B2545?style=flat-square)](https://github.com/max2blend/send2all/releases)
+[![Languages](https://img.shields.io/badge/Languages-VN%20|%20US%20|%20CN%20|%20TH%20|%20JP%20|%20KR-EAB338?style=flat-square)](docs/USER_GUIDE.md)
 
 ---
 
-## Chạy từ mã nguồn & Đóng gói bộ cài
+## Kênh phát hành chính thức / Official Release Channel
+
+- **Tải bản cài đặt mới nhất (Windows Setup + Uninstaller):**  
+  👉 [https://github.com/max2blend/send2all/releases/latest](https://github.com/max2blend/send2all/releases/latest)
+- **Hướng dẫn sử dụng chi tiết:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+- **Lịch sử phiên bản:** [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## Tính năng nổi bật / Key Features
+
+1. **Bộ cài đặt Windows chính quy (`Send2All-v2.3.0-Setup.exe`) & Gỡ cài đặt sạch:**
+   - Tự tạo Shortcut **Send2All** ngoài Desktop & Start Menu, chạy ẩn nhẹ, chống lỗi chạy trùng cổng.
+   - Tự cấu hình Tường lửa Windows (TCP `53317` / UDP `53318`) khi cài và dọn sạch khi gỡ bỏ.
+   - Tích hợp nút **Cập nhật (Check Updates)** trực tiếp tới GitHub Releases.
+
+2. **Đa ngôn ngữ — 6 thứ tiếng tích hợp sẵn (mở rộng dễ dàng):**
+   - 🇻🇳 Tiếng Việt (`vi`) • 🇺🇸 English USA (`en`) • 🇨🇳 简体中文 (`zh`) • 🇹🇭 ภาษาไทย (`th`) • 🇯🇵 日本語 (`ja`) • 🇰🇷 한국어 (`ko`).
+   - Kiến trúc từ điển mở tại `send2all/web/i18n.js` giúp bổ sung ngôn ngữ mới trong vài phút.
+
+3. **Chống trùng tuyệt đối cho nhiều máy PC & nhiều điện thoại chung Wi-Fi:**
+   - Mỗi máy PC có **Mã máy riêng `#XXXX`**, **tên tự đặt** và **mã PIN 6 số riêng biệt** khi cài mới.
+   - Mỗi điện thoại có mã định danh bền vững `device_id`, kèm công tắc **Phân thư mục riêng theo từng thiết bị gửi** (`<Thư mục lưu>/<Tên điện thoại>/<YYYY-MM>/`).
+   - **Quét mạng Wi-Fi tự động (UDP 53318)** phát hiện mọi máy Send2All đang bật để truyền nhận 2 chiều PC ↔ PC.
+
+4. **PWA vĩnh viễn cho iPhone & Android — Dòng thời gian 2 chiều:**
+   - Không cần cài IPA, **không bao giờ hết hạn chứng chỉ 7 ngày** trên iPhone.
+   - Tự đọc ngày chụp thật từ EXIF ảnh / metadata video (`.MOV`/`.MP4`) và chia gọn vào thư mục `YYYY-MM`.
+   - Gom nhóm theo Năm - Tháng, **1 chạm chọn cả tháng**, tự lọc ảnh đã có trên PC (chống gửi trùng), duyệt kho PC & tải ZIP.
+   - Tích hợp API `/api/shortcut/upload` cho **Apple Phím tắt (Shortcuts)** trên iOS.
+
+5. **Miễn phí hoàn toàn & Ủng hộ tác giả (☕ Coffee Donate):**
+   - Nút ly cà phê tích hợp sẵn VietQR động chống giả mạo dùng chung hệ sinh thái `max2blend` (`max2blend/Viewdwg`).
+
+---
+
+## Lộ trình nâng cấp / Upgrade Roadmap
+
+- [ ] Tự động tải & chạy bản nâng cấp ngay trong ứng dụng (In-app Auto Updater từ GitHub Releases).
+- [ ] Gói cài đặt bản macOS & Linux AppImage dùng chung nhân `send2all`.
+- [ ] Mở rộng thêm gói ngôn ngữ (Tiếng Pháp, Đức, Tây Ban Nha, Indonesia) qua từ điển `i18n.js`.
+- [ ] Tùy chọn đồng bộ thư mục 2 chiều theo lịch trên PC.
+
+---
+
+## Chạy từ mã nguồn & Đóng gói bộ cài (Developers)
 
 ```powershell
 pip install -r requirements.txt pyinstaller
 python tests/test_hub.py
 python build_windows.py
 ```
-Bộ cài hoàn chỉnh sẽ được xuất tại `dist/Send2All-v2.2.0-Setup.exe`.
+Tạo bản phát hành mới lên GitHub Releases tự động:
+```powershell
+git tag v2.3.0
+git push origin main --tags
+```

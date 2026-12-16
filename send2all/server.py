@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import json
 import mimetypes
 import os
 import shutil
@@ -12,13 +13,14 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Any
 
 from aiohttp import web
 
-from . import __app_name__, __version__
+from . import __app_name__, __repo__, __version__
 from .config import ConfigManager, get_lan_ips
 from .discovery import DISCOVERY_PORT, LanDiscoveryService
 from .donate import get_donate_payload
@@ -129,6 +131,7 @@ class Send2AllServer:
         app.router.add_static("/assets", self.web_root / "assets", show_index=False)
         app.router.add_get("/shared.css", self.handle_shared_css)
         app.router.add_get("/exif-lite.js", self.handle_exif_js)
+        app.router.add_get("/i18n.js", self.handle_i18n_js)
 
         # Public / Mobile API
         app.router.add_get("/api/info", self.api_info)
@@ -162,6 +165,7 @@ class Send2AllServer:
         app.router.add_post("/api/admin/open-folder", self.api_admin_open_folder)
         app.router.add_post("/api/admin/kick", self.api_admin_kick)
         app.router.add_post("/api/admin/disconnect-all", self.api_admin_disconnect_all)
+        app.router.add_get("/api/admin/check-update", self.api_admin_check_update)
         app.router.add_post("/api/admin/shutdown", self.api_admin_shutdown)
         return app
 
@@ -213,6 +217,12 @@ class Send2AllServer:
     async def handle_exif_js(self, request: web.Request) -> web.StreamResponse:
         return web.FileResponse(
             self.web_root / "exif-lite.js",
+            headers={"Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache"},
+        )
+
+    async def handle_i18n_js(self, request: web.Request) -> web.StreamResponse:
+        return web.FileResponse(
+            self.web_root / "i18n.js",
             headers={"Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache"},
         )
 
@@ -755,6 +765,55 @@ class Send2AllServer:
         self._require_localhost(request)
         count = self.sessions.disconnect_all("ngắt toàn bộ từ PC")
         return web.json_response({"ok": True, "disconnected": count})
+
+    async def api_admin_check_update(self, request: web.Request) -> web.Response:
+        self._require_localhost(request)
+        releases_page = f"https://github.com/{__repo__}/releases"
+
+        def _parse_ver(v: str) -> tuple[int, ...]:
+            clean = v.strip().lstrip("vV")
+            nums = []
+            for p in clean.split("."):
+                try:
+                    nums.append(int(p))
+                except ValueError:
+                    nums.append(0)
+            return tuple(nums)
+
+        def _fetch_latest() -> dict[str, Any]:
+            api_url = f"https://api.github.com/repos/{__repo__}/releases/latest"
+            req = urllib.request.Request(
+                api_url,
+                headers={"User-Agent": f"Send2All/{__version__}", "Accept": "application/vnd.github.v3+json"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            tag = str(data.get("tag_name", "")).lstrip("vV")
+            html_url = str(data.get("html_url", releases_page))
+            has_update = bool(tag) and (_parse_ver(tag) > _parse_ver(__version__))
+            return {
+                "ok": True,
+                "current_version": __version__,
+                "latest_version": tag or __version__,
+                "has_update": has_update,
+                "release_url": html_url,
+            }
+
+        try:
+            result = await asyncio.to_thread(_fetch_latest)
+            return web.json_response(result)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return web.json_response({
+                    "ok": True,
+                    "current_version": __version__,
+                    "latest_version": __version__,
+                    "has_update": False,
+                    "release_url": releases_page,
+                })
+            return web.json_response({"ok": False, "release_url": releases_page}, status=200)
+        except Exception:
+            return web.json_response({"ok": False, "release_url": releases_page}, status=200)
 
     async def api_admin_shutdown(self, request: web.Request) -> web.Response:
         self._require_localhost(request)

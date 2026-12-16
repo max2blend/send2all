@@ -76,7 +76,7 @@ async def run_tests() -> None:
                     assert r.status == 200
                     info = await r.json()
                     assert info["app"] == "Send2All"
-                    assert info["version"] == "2.2.0"
+                    assert info["version"] == "2.3.0"
                     assert len(info["node_id"]) == 4
                     assert info["pin_enabled"] is True
                     assert "pin_code" not in info  # Never leak PIN publicly!
@@ -90,6 +90,13 @@ async def run_tests() -> None:
                     assert don["owner"] == "NGUYEN MINH TU"
                     assert don["acc"] == "19032365454541"
                     assert "<svg" in don["qr_svg"]
+
+                # 1c. Verify 6-language i18n dictionary asset is served cleanly
+                async with client.get(f"{base}/i18n.js") as r:
+                    assert r.status == 200
+                    i18n_src = await r.text()
+                    for lang_marker in ['code: "vi"', 'code: "en"', 'code: "zh"', 'code: "th"', 'code: "ja"', 'code: "ko"']:
+                        assert lang_marker in i18n_src, f"Missing {lang_marker}"
 
                 # 2. Wrong PIN rejected
                 async with client.post(f"{base}/api/auth/login", json={"pin": "0000", "device_name": "iPhone Test"}) as r:
@@ -249,7 +256,7 @@ async def run_tests() -> None:
                 async with client.get(f"{base}/api/auth/status", headers=headers) as r:
                     assert r.status == 401
 
-                print("ALL 12 END-TO-END TESTS (MULTI-DEVICE + LAN DISCOVERY + VIETQR DONATE) PASSED 100%!")
+                print("ALL 13 END-TO-END TESTS (6-LANG i18n + MULTI-DEVICE + LAN DISCOVERY + VIETQR DONATE) PASSED 100%!")
         finally:
             peer_server.stop_discovery()
             server.stop_discovery()

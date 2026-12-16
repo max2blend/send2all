@@ -402,11 +402,12 @@
         </div>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
-      <button id="btnDonateMobile" class="coffee-btn" type="button" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <select id="mobLangSelect" class="lang-select" style="max-width:74px; padding:0 5px; font-size:11.5px;" aria-label="Language"></select>
+      <button id="btnDonateMobile" class="coffee-btn" type="button" data-i18n-title="donateTitle" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
       </button>
-      <button id="btnDisconnect" class="btn btn-danger-soft hidden" onclick="disconnectNow()">
+      <button id="btnDisconnect" class="btn btn-danger-soft hidden" onclick="disconnectNow()" data-i18n="mobDisconnect">
         Ngắt kết nối
       </button>
     </div>
@@ -420,21 +421,21 @@
       <p class="auth-sub" id="authSub">Đang liên hệ máy tính trong mạng Wi-Fi...</p>
 
       <div id="authForm" class="hidden">
-        <label class="field-label" for="inputDeviceName">Tên điện thoại của bạn</label>
-        <input id="inputDeviceName" class="input" type="text" maxlength="40" placeholder="VD: iPhone của tôi" />
+        <label class="field-label" for="inputDeviceName" data-i18n="mobDevNameLabel">Tên điện thoại của bạn</label>
+        <input id="inputDeviceName" class="input" type="text" maxlength="40" placeholder="iPhone" />
 
         <div id="pinGroup">
-          <label class="field-label" for="inputPin">Mã PIN bạn đã đặt trên PC</label>
+          <label class="field-label" for="inputPin" data-i18n="mobPinLabel">Mã PIN bạn đã đặt trên PC</label>
           <input id="inputPin" class="input pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="••••" autocomplete="off" />
         </div>
 
-        <button id="btnConnect" class="btn btn-primary" style="width:100%; margin-top:16px; padding:13px;" onclick="doConnect()">
+        <button id="btnConnect" class="btn btn-primary" style="width:100%; margin-top:16px; padding:13px;" onclick="doConnect()" data-i18n="mobConnectBtn">
           Kết nối ngay (Phê duyệt 1 lần)
         </button>
       </div>
 
       <div id="offlineRetry" class="hidden" style="margin-top:14px;">
-        <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="boot()">
+        <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="boot()" data-i18n="mobRetry">
           Thử kết nối lại
         </button>
       </div>
@@ -448,26 +449,26 @@
     <!-- TAB 1: PHONE -> PC (SMART STAGING TIMELINE) -->
     <section id="tabUpload">
       <div class="info-strip">
-        <span id="uploadRuleHint">Tự động chia thư mục <strong>Năm-Tháng (YYYY-MM)</strong> trên PC</span>
-        <button id="btnClearStaging" class="btn btn-secondary btn-sm hidden" onclick="clearStaging()">Xóa danh sách</button>
+        <span id="uploadRuleHint"></span>
+        <button id="btnClearStaging" class="btn btn-secondary btn-sm hidden" onclick="clearStaging()" data-i18n="mobClearList">Xóa danh sách</button>
       </div>
 
       <div class="picker-bar">
         <input id="fileInput" type="file" multiple accept="image/*,video/*,*/*" class="hidden" />
-        <button class="btn btn-primary btn-pick" onclick="document.getElementById('fileInput').click()">
+        <button class="btn btn-primary btn-pick" onclick="document.getElementById('fileInput').click()" data-i18n="mobPickBtn">
           + Chọn ảnh / video từ điện thoại
         </button>
       </div>
 
       <div id="stagingProgress" class="hidden" style="padding:10px 14px; background:#fff; border-bottom:1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; margin-bottom:6px;">
-          <span id="uploadProgTitle">Đang gửi...</span>
+          <span id="uploadProgTitle"></span>
           <span id="uploadProgSpeed"></span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="uploadProgBar"></div></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
           <span id="uploadProgDetail" style="font-size:12px; color:var(--text-muted);"></span>
-          <button id="btnAbortUpload" class="btn btn-danger-outline btn-sm" onclick="abortUpload()">Dừng gửi</button>
+          <button id="btnAbortUpload" class="btn btn-danger-outline btn-sm" onclick="abortUpload()" data-i18n="mobAbort">Dừng gửi</button>
         </div>
       </div>
 
@@ -476,19 +477,16 @@
 
       <div id="uploadEmpty" class="empty-box">
         <div class="ico">📅</div>
-        <h3>Dòng thời gian gửi ảnh sang PC</h3>
-        <p>
-          Bấm <strong>"+ Chọn ảnh / video từ điện thoại"</strong> để nạp ảnh vào hàng đợi.<br />
-          Send2All sẽ tự đọc ngày chụp thật, gom theo <strong>Năm - Tháng</strong>, lọc ảnh đã có trên PC và tự chia vào thư mục <strong>YYYY-MM</strong> trên máy tính.
-        </p>
+        <h3 data-i18n="mobUploadEmptyTitle">Dòng thời gian gửi ảnh sang PC</h3>
+        <p data-i18n="mobUploadEmptySub"></p>
       </div>
     </section>
 
     <!-- TAB 2: PC -> PHONE (PC TIMELINE) -->
     <section id="tabPc" class="hidden">
       <div class="info-strip">
-        <span id="pcTimelineSummary">Kho trên PC: đang tải...</span>
-        <button class="btn btn-secondary btn-sm" onclick="loadPcTimeline()">Làm mới</button>
+        <span id="pcTimelineSummary">...</span>
+        <button class="btn btn-secondary btn-sm" onclick="loadPcTimeline()" data-i18n="refresh">Làm mới</button>
       </div>
 
       <div id="pcChips" class="chips-bar hidden"></div>
@@ -496,8 +494,8 @@
 
       <div id="pcEmpty" class="empty-box hidden">
         <div class="ico">📂</div>
-        <h3>Thư mục trên PC đang trống</h3>
-        <p>Chưa có ảnh, video hay tệp nào trong thư mục bạn chỉ định trên PC.</p>
+        <h3 data-i18n="mobPcEmptyTitle">Thư mục trên PC đang trống</h3>
+        <p data-i18n="mobPcEmptySub"></p>
       </div>
     </section>
 
@@ -506,49 +504,29 @@
       <div class="guide-wrap">
         <div class="card">
           <h2 class="card-title">
-            <span>Các máy PC Send2All khác trong Wi-Fi</span>
-            <button id="btnMobileScan" class="btn btn-primary btn-sm" onclick="scanMobilePeers()">Quét Wi-Fi</button>
+            <span data-i18n="mobOtherPcsTitle">Các máy PC Send2All khác trong Wi-Fi</span>
+            <button id="btnMobileScan" class="btn btn-primary btn-sm" onclick="scanMobilePeers()" data-i18n="mobScanWifi">Quét Wi-Fi</button>
           </h2>
-          <p style="margin:0 0 10px 0; font-size:13px; color:var(--text-muted);">
-            Tự động tìm các máy tính khác có cài Send2All trong cùng mạng Wi-Fi để chuyển sang kết nối nhanh chỉ với 1 chạm:
-          </p>
-          <div id="mobilePeersList" style="font-size:13px; color:var(--text-muted);">Bấm "Quét Wi-Fi" để kiểm tra các máy khác.</div>
+          <p style="margin:0 0 10px 0; font-size:13px; color:var(--text-muted);" data-i18n="mobOtherPcsSub"></p>
+          <div id="mobilePeersList" style="font-size:13px; color:var(--text-muted);"></div>
         </div>
 
         <div class="card">
-          <h2 class="card-title">1. Cài Send2All thành App trên iPhone (Không hết hạn 7 ngày)</h2>
-          <ol class="steps-list">
-            <li>Mở trang này bằng trình duyệt <strong>Safari</strong> trên iPhone.</li>
-            <li>Bấm nút <strong>Chia sẻ (biểu tượng mũi tên lên)</strong> ở thanh dưới cùng.</li>
-            <li>Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> ➔ bấm <strong>Thêm</strong>.</li>
-            <li>Biểu tượng <strong>Send2All</strong> sẽ xuất hiện như ứng dụng thật và dùng vĩnh viễn.</li>
-          </ol>
+          <h2 class="card-title" data-i18n="mobPwaGuideTitle">1. Cài Send2All thành App</h2>
+          <ol id="pwaStepsList" class="steps-list"></ol>
         </div>
 
         <div class="card">
-          <h2 class="card-title">2. Phím tắt iOS: Tự động gửi cả tháng & Live Photo 2 dạng</h2>
-          <p style="margin:0 0 8px 0; font-size:13px; color:var(--text-muted);">
-            Vì Safari không cho web tự đọc Thư viện Ảnh iPhone, bạn có thể dùng ứng dụng <strong>Phím tắt (Shortcuts)</strong> có sẵn của Apple để tự lọc <strong>toàn bộ ảnh trong 1 tháng</strong> (và tách video Live Photo) bắn thẳng về đúng thư mục <strong>YYYY-MM</strong> trên PC:
-          </p>
+          <h2 class="card-title" data-i18n="mobShortcutTitle">2. Phím tắt iOS</h2>
+          <p style="margin:0 0 8px 0; font-size:13px; color:var(--text-muted);" data-i18n="mobShortcutSub"></p>
 
-          <div style="font-size:12px; font-weight:700; color:var(--navy);">Địa chỉ API nhận tệp của PC:</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);" data-i18n="mobShortcutApiLabel"></div>
           <div class="code-box" id="shortcutUrlBox">http://.../api/shortcut/upload</div>
-          <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('shortcutUrlBox').textContent)">
+          <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('shortcutUrlBox').textContent)" data-i18n="mobCopyApi">
             Sao chép URL API
           </button>
 
-          <ol class="steps-list" style="margin-top:12px;">
-            <li>Mở ứng dụng <strong>Phím tắt (Shortcuts)</strong> trên iPhone ➔ bấm <strong>+</strong> tạo phím tắt mới đặt tên <em>"Gửi tháng này sang Send2All"</em>.</li>
-            <li>Thêm tác vụ <strong>"Tìm ảnh" (Find Photos)</strong> ➔ Thêm bộ lọc <strong>Ngày chụp</strong> (ví dụ: trong tháng gần nhất hoặc chọn khoảng ngày).</li>
-            <li>Thêm tác vụ <strong>"Lặp lại với từng mục" (Repeat with Each)</strong>.</li>
-            <li>Trong vòng lặp, thêm <strong>"Lấy nội dung của URL" (Get Contents of URL)</strong>:
-              <br />• URL: dán địa chỉ API ở trên.
-              <br />• Phương thức: <strong>POST</strong>.
-              <br />• Tiêu đề (Headers): <code>X-Send2All-Pin</code> = <em>Mã PIN bạn đặt trên PC</em>, <code>X-File-Name</code> = <em>Tên mục lặp</em>.
-              <br />• Nội dung yêu cầu (Request Body): chọn <strong>Tệp (File)</strong> ➔ chọn <em>Mục lặp (Repeat Item)</em>.
-            </li>
-            <li><em>(Tùy chọn xuất thêm Video Live Photo):</em> Trong vòng lặp, thêm kiểm tra nếu <strong>Mục lặp là Live Photo</strong> ➔ dùng tác vụ <strong>"Chuyển đổi ảnh/Tạo video từ ảnh"</strong> và gọi thêm 1 lệnh POST tương tự với đuôi <code>.mov</code>. PC sẽ tự đặt cả ảnh và video vào đúng thư mục <strong>YYYY-MM</strong>!</li>
-          </ol>
+          <ol id="shortcutStepsList" class="steps-list" style="margin-top:12px;"></ol>
         </div>
       </div>
     </section>
@@ -568,15 +546,15 @@
     <nav class="bottom-nav">
       <button class="nav-btn active" id="navUpload" onclick="switchTab('upload')">
         <span class="ico">⬆️</span>
-        <span>Đẩy lên PC</span>
+        <span data-i18n="mobTabUpload">Đẩy lên PC</span>
       </button>
       <button class="nav-btn" id="navPc" onclick="switchTab('pc')">
         <span class="ico">💻</span>
-        <span>Kho trên PC</span>
+        <span data-i18n="mobTabPc">Kho trên PC</span>
       </button>
       <button class="nav-btn" id="navGuide" onclick="switchTab('guide')">
         <span class="ico">📡</span>
-        <span>Wi-Fi & iOS</span>
+        <span data-i18n="mobTabGuide">Wi-Fi & HD</span>
       </button>
     </nav>
   </main>
@@ -598,20 +576,20 @@
   <div id="donateModal" class="donate-backdrop hidden" onclick="closeDonateModal(event)">
     <div class="donate-card">
       <div class="donate-head">
-        <strong>☕ Ủng hộ tác giả ly cà phê</strong>
+        <strong>☕ <span data-i18n="donateTitle">Ủng hộ tác giả ly cà phê</span></strong>
         <button type="button" class="donate-close" onclick="closeDonateModal()">✕</button>
       </div>
       <div class="donate-body">
-        <p class="donate-sub">Send2All hoàn toàn miễn phí và không quảng cáo. Mọi đóng góp giúp duy trì phát triển bộ công cụ max2blend.</p>
+        <p class="donate-sub" data-i18n="donateSub">Send2All hoàn toàn miễn phí và không quảng cáo.</p>
         <div id="donateErrBox" class="hidden" style="padding:10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-size:12.5px; font-weight:600;"></div>
         <div id="donateValidBox">
           <div class="donate-qr-wrap" id="donateQrWrap"></div>
           <div class="donate-meta" style="margin-top:10px;">
-            <div><span>Ngân hàng</span><strong id="donateBankVal">-</strong></div>
-            <div><span>Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
-            <div><span>Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
+            <div><span data-i18n="donateBank">Ngân hàng</span><strong id="donateBankVal">-</strong></div>
+            <div><span data-i18n="donateOwner">Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
+            <div><span data-i18n="donateAcc">Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
           </div>
-          <button class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()">
+          <button class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()" data-i18n="donateCopy">
             Sao chép STK
           </button>
         </div>
@@ -621,8 +599,12 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="/i18n.js"></script>
   <script src="/exif-lite.js"></script>
   <script>
+    const t = (k, v) => window.Send2AllI18n.t(k, v);
+    const fmtMonth = (ym) => window.Send2AllI18n.formatMonthLabel(ym);
+    const fmtShortMonth = (ym) => window.Send2AllI18n.formatShortMonth(ym);
     const TOKEN_KEY = "send2all_token_v2";
     const DEVNAME_KEY = "send2all_devname_v2";
     const DEVID_KEY = "send2all_devid_v2";
@@ -774,16 +756,16 @@
       document.getElementById("btnDisconnect").classList.add("hidden");
       document.getElementById("authForm").classList.remove("hidden");
       document.getElementById("inputDeviceName").value = guessDeviceLabel();
-      document.getElementById("authTitle").textContent = `Kết nối tới ${serverInfo.device_name} (#${serverInfo.node_id || "----"})`;
+      document.getElementById("authTitle").textContent = t("mobConnectTo", { name: `${serverInfo.device_name} (#${serverInfo.node_id || "----"})` });
 
       if (serverInfo.pin_enabled) {
         document.getElementById("pinGroup").classList.remove("hidden");
-        document.getElementById("authSub").textContent = "Nhập mã PIN bạn đã đặt trên PC (chỉ cần nhập 1 lần).";
-        setHeaderStatus(false, `Chờ nhập PIN • ${serverInfo.device_name}`);
+        document.getElementById("authSub").textContent = t("mobPinSub");
+        setHeaderStatus(false, `${t("hasPin")} • ${serverInfo.device_name}`);
       } else {
         document.getElementById("pinGroup").classList.add("hidden");
-        document.getElementById("authSub").textContent = "PC đang tắt yêu cầu PIN. Bấm kết nối để bắt đầu ngay.";
-        setHeaderStatus(false, `Sẵn sàng kết nối • ${serverInfo.device_name}`);
+        document.getElementById("authSub").textContent = t("mobNoPinSub");
+        setHeaderStatus(false, `${serverInfo.device_name}`);
       }
     }
 
@@ -1116,10 +1098,10 @@
       // Render Month Filter Chips
       chipsEl.classList.remove("hidden");
       chipsEl.innerHTML =
-        `<button class="chip ${uploadMonthFilter === "ALL" ? "active" : ""}" onclick="setUploadFilter('ALL')">Tất cả (${stagedItems.length})</button>` +
+        `<button class="chip ${uploadMonthFilter === "ALL" ? "active" : ""}" onclick="setUploadFilter('ALL')">${escapeHtml(t("all"))} (${stagedItems.length})</button>` +
         months.map((ym) => {
           const cnt = map.get(ym).length;
-          return `<button class="chip ${uploadMonthFilter === ym ? "active" : ""}" onclick="setUploadFilter('${ym}')">${window.Send2AllExif.formatShortMonth(ym)} (${cnt})</button>`;
+          return `<button class="chip ${uploadMonthFilter === ym ? "active" : ""}" onclick="setUploadFilter('${ym}')">${escapeHtml(fmtShortMonth(ym))} (${cnt})</button>`;
         }).join("");
 
       const visibleMonths = uploadMonthFilter === "ALL" ? months : [uploadMonthFilter];
@@ -1133,9 +1115,9 @@
 
         const tilesHtml = items.map((item) => {
           const badge = item.uploaded
-            ? `<span class="tile-badge-tl done">✓ Đã gửi</span>`
+            ? `<span class="tile-badge-tl done">${escapeHtml(t("mobBadgeSent"))}</span>`
             : item.isDup
-            ? `<span class="tile-badge-tl dup">Đã có PC</span>`
+            ? `<span class="tile-badge-tl dup">${escapeHtml(t("mobBadgeDup"))}</span>`
             : item.type === "video"
             ? `<span class="tile-badge-tl vid">VIDEO</span>`
             : "";
@@ -1159,11 +1141,11 @@
           <div class="month-section">
             <div class="month-header">
               <div>
-                <div class="month-title">${window.Send2AllExif.formatMonthLabel(ym)}</div>
-                <div class="month-meta">Đã chọn ${selCount}/${items.length} • ${formatBytes(totalSz)}</div>
+                <div class="month-title">${escapeHtml(fmtMonth(ym))}</div>
+                <div class="month-meta">${escapeHtml(t("selectedOf", { sel: selCount, total: items.length }))} • ${formatBytes(totalSz)}</div>
               </div>
               <button class="btn ${allSel ? "btn-primary" : "btn-secondary"} btn-sm" onclick="toggleUploadMonth('${ym}')">
-                ${allSel ? "Bỏ chọn cả tháng" : "✓ Chọn cả tháng"}
+                ${escapeHtml(allSel ? t("unselectMonth") : t("selectMonth"))}
               </button>
             </div>
             <div class="media-grid">${tilesHtml}</div>
@@ -1348,7 +1330,7 @@
       }
 
       emptyEl.classList.add("hidden");
-      sumEl.innerHTML = `Kho PC: <strong>${pcData.total_files} tệp</strong> (${formatBytes(pcData.total_size)})`;
+      sumEl.textContent = t("mobPcSummary", { n: pcData.total_files, size: formatBytes(pcData.total_size) });
 
       if (pcMonthFilter !== "ALL" && !pcData.months.includes(pcMonthFilter)) {
         pcMonthFilter = "ALL";
@@ -1356,9 +1338,9 @@
 
       chipsEl.classList.remove("hidden");
       chipsEl.innerHTML =
-        `<button class="chip ${pcMonthFilter === "ALL" ? "active" : ""}" onclick="setPcFilter('ALL')">Tất cả (${pcData.total_files})</button>` +
+        `<button class="chip ${pcMonthFilter === "ALL" ? "active" : ""}" onclick="setPcFilter('ALL')">${escapeHtml(t("all"))} (${pcData.total_files})</button>` +
         pcData.groups.map((g) =>
-          `<button class="chip ${pcMonthFilter === g.year_month ? "active" : ""}" onclick="setPcFilter('${g.year_month}')">${window.Send2AllExif.formatShortMonth(g.year_month)} (${g.count})</button>`
+          `<button class="chip ${pcMonthFilter === g.year_month ? "active" : ""}" onclick="setPcFilter('${g.year_month}')">${escapeHtml(fmtShortMonth(g.year_month))} (${g.count})</button>`
         ).join("");
 
       const visibleGroups = pcMonthFilter === "ALL"
@@ -1394,11 +1376,11 @@
           <div class="month-section">
             <div class="month-header">
               <div>
-                <div class="month-title">${window.Send2AllExif.formatMonthLabel(grp.year_month)}</div>
-                <div class="month-meta">Đã chọn ${selCount}/${grp.count} • ${formatBytes(grp.total_size)}</div>
+                <div class="month-title">${escapeHtml(fmtMonth(grp.year_month))}</div>
+                <div class="month-meta">${escapeHtml(t("selectedOf", { sel: selCount, total: grp.count }))} • ${formatBytes(grp.total_size)}</div>
               </div>
               <button class="btn ${allSel ? "btn-primary" : "btn-secondary"} btn-sm" onclick="togglePcMonth('${grp.year_month}')">
-                ${allSel ? "Bỏ chọn cả tháng" : "✓ Chọn cả tháng"}
+                ${escapeHtml(allSel ? t("unselectMonth") : t("selectMonth"))}
               </button>
             </div>
             <div class="media-grid">${tilesHtml}</div>
@@ -1472,9 +1454,9 @@
         }
         const totalBytes = sel.reduce((s, x) => s + x.size, 0);
         const months = new Set(sel.map((x) => x.yearMonth)).size;
-        cntEl.textContent = `Đã chọn ${sel.length} tệp (${formatBytes(totalBytes)})`;
-        subEl.textContent = `Phân vào ${months} thư mục Năm-Tháng trên PC`;
-        btn.textContent = "Gửi sang PC";
+        cntEl.textContent = t("mobDockSelected", { n: sel.length, size: formatBytes(totalBytes) });
+        subEl.textContent = t("mobDockMonths", { m: months });
+        btn.textContent = t("mobDockSendBtn");
         btn.disabled = false;
         dock.classList.remove("hidden");
       } else if (activeTab === "pc") {
@@ -1489,9 +1471,9 @@
             if (pcSelectedIds.has(it.id)) totalBytes += it.size;
           }
         }
-        cntEl.textContent = `Đã chọn ${count} tệp (${formatBytes(totalBytes)})`;
-        subEl.textContent = count === 1 ? "Tải trực tiếp tệp gốc" : "Tải gọn thành 1 tệp ZIP";
-        btn.textContent = count === 1 ? "Tải về máy" : "Tải ZIP về máy";
+        cntEl.textContent = t("mobDockSelected", { n: count, size: formatBytes(totalBytes) });
+        subEl.textContent = count === 1 ? t("mobDockDlSingle") : t("mobDockDlZip");
+        btn.textContent = count === 1 ? t("mobDockDlBtn") : t("mobDockZipBtn");
         btn.disabled = false;
         dock.classList.remove("hidden");
       } else {
@@ -1565,6 +1547,35 @@
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+
+    function renderGuideSteps() {
+      const pwa = t("mobPwaSteps");
+      if (Array.isArray(pwa)) {
+        document.getElementById("pwaStepsList").innerHTML = pwa.map((s) => `<li>${s}</li>`).join("");
+      }
+      const sc = t("mobShortcutSteps");
+      if (Array.isArray(sc)) {
+        document.getElementById("shortcutStepsList").innerHTML = sc.map((s) => `<li>${s}</li>`).join("");
+      }
+    }
+
+    // Mount compact 6-language selector in mobile topbar
+    (function initMobLang() {
+      const sel = document.getElementById("mobLangSelect");
+      sel.innerHTML = window.Send2AllI18n.LANGUAGES.map(
+        (l) => `<option value="${l.code}">${l.short} · ${l.label.split("·")[1].trim()}</option>`
+      ).join("");
+      sel.value = window.Send2AllI18n.getLang();
+      sel.addEventListener("change", (e) => {
+        window.Send2AllI18n.setLang(e.target.value);
+        renderGuideSteps();
+        renderUploadTimeline();
+        if (pcData) renderPcTimeline();
+        updateActionDock();
+      });
+      window.Send2AllI18n.applyDom();
+      renderGuideSteps();
+    })();
 
     // Allow Enter key on PIN input
     document.getElementById("inputPin").addEventListener("keydown", (e) => {

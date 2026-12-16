@@ -1,7 +1,7 @@
 ; Send2All Web Hub - Official Windows Installer & Uninstaller Script (Inno Setup 6)
 
 #ifndef AppVersion
-  #define AppVersion "2.2.0"
+  #define AppVersion "2.3.0"
 #endif
 
 #ifndef PayloadDir
@@ -46,6 +46,9 @@ UsedUserAreasWarning=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "thai"; MessagesFile: "compiler:Languages\Thai.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create Send2All Desktop shortcut (Shortcut ngoai Desktop)"; GroupDescription: "Shortcuts:"; Flags: checkedonce

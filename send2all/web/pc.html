@@ -164,12 +164,14 @@
         </div>
       </div>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button id="btnDonatePc" class="coffee-btn" type="button" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+      <select id="pcLangSelect" class="lang-select" aria-label="Language"></select>
+      <button id="btnDonatePc" class="coffee-btn" type="button" data-i18n-title="donateTitle" title="Ủng hộ tác giả ly cà phê" aria-label="Donate Coffee" onclick="openDonateModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
       </button>
-      <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">Mở giao diện Mobile</a>
-      <button class="btn btn-danger-soft btn-sm" onclick="shutdownHub()">Tắt Send2All</button>
+      <button class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="checkUpdate()" data-i18n="pcCheckUpdate">Cập nhật</button>
+      <a href="/mobile" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;" data-i18n="pcOpenMobile">Mở giao diện Mobile</a>
+      <button class="btn btn-danger-soft btn-sm" onclick="shutdownHub()" data-i18n="pcShutdown">Tắt Send2All</button>
     </div>
   </header>
 
@@ -179,11 +181,11 @@
       <!-- CONNECTION INFO -->
       <section class="card">
         <h2 class="card-title">
-          <span>1. Mở trên iPhone / Android (Cùng Wi-Fi)</span>
-          <span class="pill pill-ok">PWA vĩnh viễn</span>
+          <span data-i18n="pcSec1Title">1. Mở trên iPhone / Android (Cùng Wi-Fi)</span>
+          <span class="pill pill-ok" data-i18n="pcSec1Badge">PWA vĩnh viễn</span>
         </h2>
-        <p class="label-sub" style="margin:0 0 10px 0;">
-          Mở địa chỉ bên dưới bằng <strong>Safari (iPhone)</strong> hoặc <strong>Chrome (Android)</strong>. Có thể bấm <em>Thêm vào màn hình chính</em> để dùng như App thật, không bao giờ hết hạn 7 ngày.
+        <p class="label-sub" style="margin:0 0 10px 0;" data-i18n="pcSec1Desc">
+          Mở địa chỉ bên dưới bằng Safari (iPhone) hoặc Chrome (Android). Chọn Thêm vào màn hình chính để dùng như App thật, không bao giờ hết hạn 7 ngày.
         </p>
         <div id="lanUrlsWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
         <div id="localHostnameHint" class="label-sub" style="margin-top:8px;"></div>
@@ -192,26 +194,26 @@
       <!-- STORAGE & YYYY-MM ORGANIZER -->
       <section class="card">
         <h2 class="card-title">
-          <span>2. Thư mục lưu trên PC & Chia Năm - Tháng</span>
-          <button class="btn btn-secondary btn-sm" onclick="openFolder()">Mở thư mục</button>
+          <span data-i18n="pcSec2Title">2. Tên máy, Thư mục lưu & Chia Năm - Tháng</span>
+          <button class="btn btn-secondary btn-sm" onclick="openFolder()" data-i18n="pcOpenFolder">Mở thư mục</button>
         </h2>
 
-        <div class="label-main">Tên máy tính của bạn (hiển thị trong Wi-Fi để không nhầm với máy khác)</div>
+        <div class="label-main" data-i18n="pcNameLabel">Tên máy tính của bạn (hiển thị trong Wi-Fi để không nhầm với máy khác)</div>
         <div class="folder-row" style="margin-bottom:12px;">
           <input id="inputPcName" class="input" type="text" maxlength="48" placeholder="VD: PC Anh Tú" />
           <span class="pill pill-navy" id="pcNodeBadge" style="flex-shrink:0; padding:0 10px; font-size:12.5px;">#----</span>
         </div>
 
-        <div class="label-main">Thư mục gốc bạn chỉ định trên PC</div>
+        <div class="label-main" data-i18n="pcSaveDirLabel">Thư mục gốc bạn chỉ định trên PC</div>
         <div class="folder-row">
           <input id="inputSaveDir" class="input" type="text" placeholder="VD: D:\AnhGiaDinh" />
-          <button class="btn btn-secondary" onclick="pickFolder()">Chọn thư mục...</button>
+          <button class="btn btn-secondary" onclick="pickFolder()" data-i18n="pcPickFolder">Chọn thư mục...</button>
         </div>
 
         <div class="row-between" style="margin-top:10px;">
           <div>
-            <div class="label-main">Tự động chia thư mục Năm - Tháng chụp (YYYY-MM)</div>
-            <div class="label-sub">Đọc ngày chụp thật từ ảnh (EXIF) và video (.MOV/.MP4) rồi tự tạo thư mục con</div>
+            <div class="label-main" data-i18n="pcOrgMonthTitle">Tự động chia thư mục Năm - Tháng chụp (YYYY-MM)</div>
+            <div class="label-sub" data-i18n="pcOrgMonthSub">Đọc ngày chụp thật từ ảnh (EXIF) và video (.MOV/.MP4) rồi tự tạo thư mục con</div>
           </div>
           <label class="switch">
             <input id="toggleOrgMonth" type="checkbox" checked onchange="updatePathPreview()" />
@@ -221,8 +223,8 @@
 
         <div class="row-between">
           <div>
-            <div class="label-main">Phân thư mục riêng theo từng thiết bị gửi (chống trùng nhiều người)</div>
-            <div class="label-sub">Bật khi nhiều điện thoại cùng gửi vào PC này để ảnh của mỗi người nằm gọn trong thư mục riêng</div>
+            <div class="label-main" data-i18n="pcOrgDeviceTitle">Phân thư mục riêng theo từng thiết bị gửi (chống trùng nhiều người)</div>
+            <div class="label-sub" data-i18n="pcOrgDeviceSub">Bật khi nhiều điện thoại cùng gửi vào PC này để ảnh của mỗi người nằm gọn trong thư mục riêng</div>
           </div>
           <label class="switch">
             <input id="toggleOrgDevice" type="checkbox" onchange="updatePathPreview()" />
@@ -233,21 +235,21 @@
         <div class="path-preview" id="pathPreview"></div>
 
         <div style="margin-top:12px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-primary" onclick="saveStorageSettings()">Lưu cài đặt thư mục</button>
+          <button class="btn btn-primary" onclick="saveStorageSettings()" data-i18n="pcSaveStorage">Lưu cài đặt PC & thư mục</button>
         </div>
       </section>
 
       <!-- USER-CONFIGURED PIN -->
       <section class="card">
         <h2 class="card-title">
-          <span>3. Mã PIN ghép đôi (Do bạn tự đặt)</span>
+          <span data-i18n="pcSec3Title">3. Mã PIN ghép đôi (Riêng cho máy này)</span>
           <span class="pill pill-navy" id="pinStatePill">Đang bật</span>
         </h2>
 
         <div class="row-between">
           <div>
-            <div class="label-main">Yêu cầu mã PIN khi điện thoại kết nối lần đầu</div>
-            <div class="label-sub">Điện thoại chỉ cần nhập 1 lần duy nhất cho đến khi bạn đổi PIN hoặc bấm Ngắt kết nối</div>
+            <div class="label-main" data-i18n="pcPinToggleTitle">Yêu cầu mã PIN khi điện thoại kết nối lần đầu</div>
+            <div class="label-sub" data-i18n="pcPinToggleSub">Mỗi máy tự tạo PIN riêng khi cài. Điện thoại chỉ cần nhập 1 lần cho đến khi đổi PIN hoặc Ngắt kết nối</div>
           </div>
           <label class="switch">
             <input id="togglePinEnabled" type="checkbox" checked onchange="onTogglePinUi()" />
@@ -256,11 +258,11 @@
         </div>
 
         <div id="pinEditArea" style="margin-top:10px;">
-          <div class="label-main">Mã PIN của bạn (4 – 16 ký tự)</div>
+          <div class="label-main" data-i18n="pcPinLabel">Mã PIN của bạn (4 – 16 ký tự)</div>
           <div class="pin-row">
-            <input id="inputPinCode" class="input" type="password" maxlength="16" placeholder="Nhập mã PIN bạn muốn đặt" style="font-size:17px; font-weight:700; letter-spacing:3px;" />
-            <button class="btn btn-secondary" type="button" onclick="toggleShowPin()" id="btnShowPin">Hiện</button>
-            <button class="btn btn-primary" type="button" onclick="savePinSettings()">Lưu PIN</button>
+            <input id="inputPinCode" class="input" type="password" maxlength="16" placeholder="PIN" style="font-size:17px; font-weight:700; letter-spacing:3px;" />
+            <button class="btn btn-secondary" type="button" onclick="toggleShowPin()" id="btnShowPin" data-i18n="pcShow">Hiện</button>
+            <button class="btn btn-primary" type="button" onclick="savePinSettings()" data-i18n="pcSavePin">Lưu PIN</button>
           </div>
         </div>
       </section>
@@ -270,10 +272,10 @@
     <div class="stack">
       <section class="card">
         <h2 class="card-title">
-          <span>Quét máy Send2All trong Wi-Fi (<span id="peerCount">0</span>)</span>
-          <button id="btnScanLan" class="btn btn-primary btn-sm" onclick="scanLanPeers()">Quét mạng Wi-Fi</button>
+          <span><span data-i18n="pcPeersTitle">Quét máy Send2All trong Wi-Fi</span> (<span id="peerCount">0</span>)</span>
+          <button id="btnScanLan" class="btn btn-primary btn-sm" onclick="scanLanPeers()" data-i18n="pcPeersScan">Quét mạng Wi-Fi</button>
         </h2>
-        <p class="label-sub" style="margin:0 0 10px 0;">
+        <p class="label-sub" style="margin:0 0 10px 0;" data-i18n="pcPeersSub">
           Tự động phát hiện các máy tính khác có cài Send2All trong cùng mạng Wi-Fi (UDP 53318) để gửi nhận 2 chiều trực tiếp.
         </p>
         <div id="peersList"></div>
@@ -281,19 +283,25 @@
 
       <section class="card">
         <h2 class="card-title">
-          <span>Thiết bị đang kết nối (<span id="deviceCount">0</span>)</span>
-          <button id="btnKickAll" class="btn btn-danger-outline btn-sm hidden" onclick="disconnectAll()">Ngắt tất cả</button>
+          <span><span data-i18n="pcSessionsTitle">Thiết bị đang kết nối</span> (<span id="deviceCount">0</span>)</span>
+          <button id="btnKickAll" class="btn btn-danger-outline btn-sm hidden" onclick="disconnectAll()" data-i18n="pcKickAll">Ngắt tất cả</button>
         </h2>
         <div id="sessionsList"></div>
       </section>
 
       <section class="card">
         <h2 class="card-title">
-          <span>Nhật ký nhận tệp & hoạt động thật</span>
-          <span class="pill pill-navy" id="logCountPill">0 mục</span>
+          <span data-i18n="pcLogsTitle">Nhật ký nhận tệp & hoạt động thật</span>
+          <span class="pill pill-navy" id="logCountPill">0</span>
         </h2>
         <div id="logsList" class="log-list"></div>
       </section>
+
+      <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:4px 0;">
+        <a href="https://github.com/max2blend/send2all/releases" target="_blank" style="color:var(--navy); font-weight:600; text-decoration:none;" data-i18n="pcReleaseLink">Kênh phát hành & Hướng dẫn</a>
+        &nbsp;•&nbsp;
+        <span>max2blend / Send2All</span>
+      </div>
     </div>
   </main>
 
@@ -301,20 +309,20 @@
   <div id="donateModal" class="donate-backdrop hidden" onclick="closeDonateModal(event)">
     <div class="donate-card">
       <div class="donate-head">
-        <strong>☕ Ủng hộ tác giả ly cà phê</strong>
+        <strong>☕ <span data-i18n="donateTitle">Ủng hộ tác giả ly cà phê</span></strong>
         <button type="button" class="donate-close" onclick="closeDonateModal()">✕</button>
       </div>
       <div class="donate-body">
-        <p class="donate-sub">Send2All hoàn toàn miễn phí và không quảng cáo. Mọi đóng góp giúp duy trì phát triển bộ công cụ max2blend.</p>
+        <p class="donate-sub" data-i18n="donateSub">Send2All hoàn toàn miễn phí và không quảng cáo.</p>
         <div id="donateErrBox" class="hidden" style="padding:10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-size:12.5px; font-weight:600;"></div>
         <div id="donateValidBox">
           <div class="donate-qr-wrap" id="donateQrWrap"></div>
           <div class="donate-meta" style="margin-top:10px;">
-            <div><span>Ngân hàng</span><strong id="donateBankVal">-</strong></div>
-            <div><span>Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
-            <div><span>Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
+            <div><span data-i18n="donateBank">Ngân hàng</span><strong id="donateBankVal">-</strong></div>
+            <div><span data-i18n="donateOwner">Chủ tài khoản</span><strong id="donateOwnerVal">-</strong></div>
+            <div><span data-i18n="donateAcc">Số tài khoản</span><strong id="donateAccVal" class="donate-acc-txt">-</strong></div>
           </div>
-          <button id="btnCopyDonateAcc" class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()">
+          <button id="btnCopyDonateAcc" class="btn btn-gold" style="width:100%; margin-top:10px;" type="button" onclick="copyDonateAcc()" data-i18n="donateCopy">
             Sao chép STK
           </button>
         </div>
@@ -324,7 +332,9 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="/i18n.js"></script>
   <script>
+    const t = (k, v) => window.Send2AllI18n.t(k, v);
     let currentState = null;
     let firstLoad = true;
 
@@ -363,12 +373,12 @@
       if (orgDev) parts.push("iPhone_Cua_Ban");
       if (org) parts.push(ym);
       parts.push("IMG_20261216.HEIC");
-      document.getElementById("pathPreview").textContent = "Ví dụ đường dẫn lưu thật: " + parts.join("\\");
+      document.getElementById("pathPreview").textContent = t("pcPathExample") + " " + parts.join("\\");
     }
 
     function onTogglePinUi() {
       const enabled = document.getElementById("togglePinEnabled").checked;
-      document.getElementById("pinStatePill").textContent = enabled ? "Đang bật" : "Đã tắt";
+      document.getElementById("pinStatePill").textContent = enabled ? t("pcPinOn") : t("pcPinOff");
       document.getElementById("pinStatePill").className = "pill " + (enabled ? "pill-navy" : "pill-warn");
       document.getElementById("inputPinCode").disabled = !enabled;
     }
@@ -378,10 +388,10 @@
       const btn = document.getElementById("btnShowPin");
       if (inp.type === "password") {
         inp.type = "text";
-        btn.textContent = "Ẩn";
+        btn.textContent = t("pcHide");
       } else {
         inp.type = "password";
-        btn.textContent = "Hiện";
+        btn.textContent = t("pcShow");
       }
     }
 
@@ -404,7 +414,7 @@
         document.getElementById("pcVersion").textContent = "v" + data.version;
         document.getElementById("pcDot").className = "dot online";
         document.getElementById("pcStatusText").textContent =
-          `ONLINE • ${data.config.device_name} (#${data.config.node_id || "----"}) • Cổng ${data.config.port}`;
+          `${t("online")} • ${data.config.device_name} (#${data.config.node_id || "----"}) • ${t("pcPort")} ${data.config.port}`;
         document.getElementById("pcNodeBadge").textContent = "#" + (data.config.node_id || "----");
 
         // Populate form fields only on first load so we don't overwrite user typing
@@ -426,15 +436,15 @@
           urlsWrap.innerHTML = data.lan_urls.map((u) => `
             <div class="url-box">
               <span>${escapeHtml(u)}</span>
-              <button class="btn btn-gold btn-sm" onclick="copyText('${u}')">Sao chép</button>
+              <button class="btn btn-gold btn-sm" onclick="copyText('${u}')">${escapeHtml(t("copy"))}</button>
             </div>
           `).join("");
         } else {
-          urlsWrap.innerHTML = `<div class="empty-inline">Không tìm thấy địa chỉ IP mạng LAN. Hãy kiểm tra kết nối Wi-Fi/Ethernet của PC.</div>`;
+          urlsWrap.innerHTML = `<div class="empty-inline">${escapeHtml(t("pcNoLan"))}</div>`;
         }
 
         document.getElementById("localHostnameHint").innerHTML = data.local_hostname_url
-          ? `Địa chỉ tên máy (nếu router hỗ trợ mDNS): <code>${escapeHtml(data.local_hostname_url)}</code>`
+          ? `${escapeHtml(t("pcMdnsHint"))} <code>${escapeHtml(data.local_hostname_url)}</code>`
           : "";
 
         // Discovered Send2All PCs on the same Wi-Fi (REAL ONLY)
@@ -447,7 +457,7 @@
 
         const sessEl = document.getElementById("sessionsList");
         if (!sessions.length) {
-          sessEl.innerHTML = `<div class="empty-inline">Chưa có điện thoại nào kết nối.<br />Hãy mở địa chỉ LAN ở bên trái trên Safari/Chrome của điện thoại.</div>`;
+          sessEl.innerHTML = `<div class="empty-inline">${escapeHtml(t("pcSessionsEmpty"))}</div>`;
         } else {
           sessEl.innerHTML = sessions.map((s) => `
             <div class="device-item">
@@ -456,23 +466,23 @@
                   <span class="dot ${s.online ? "online" : "offline"}"></span>
                   ${escapeHtml(s.device_name)}
                   ${s.device_id ? `<span class="pill pill-navy">#${escapeHtml(s.device_id.slice(0, 4))}</span>` : ""}
-                  <span class="pill ${s.online ? "pill-ok" : "pill-warn"}">${s.online ? "ONLINE" : "Tạm ẩn"}</span>
+                  <span class="pill ${s.online ? "pill-ok" : "pill-warn"}">${escapeHtml(s.online ? t("online") : t("idle"))}</span>
                 </div>
                 <div class="device-meta">
-                  IP: ${escapeHtml(s.ip)} • Đã gửi: ${s.files_uploaded} tệp (${formatBytes(s.bytes_uploaded)})
+                  IP: ${escapeHtml(s.ip)} • ${escapeHtml(t("pcUploadedMeta", { n: s.files_uploaded }))} (${formatBytes(s.bytes_uploaded)})
                 </div>
               </div>
-              <button class="btn btn-danger-outline btn-sm" onclick="kickDevice('${s.id}')">Ngắt</button>
+              <button class="btn btn-danger-outline btn-sm" onclick="kickDevice('${s.id}')">${escapeHtml(t("pcKick"))}</button>
             </div>
           `).join("");
         }
 
         // Real transfer logs
         const logs = data.logs || [];
-        document.getElementById("logCountPill").textContent = `${logs.length} mục`;
+        document.getElementById("logCountPill").textContent = t("pcLogsUnit", { n: logs.length });
         const logsEl = document.getElementById("logsList");
         if (!logs.length) {
-          logsEl.innerHTML = `<div class="empty-inline">Chưa có hoạt động truyền tệp nào trong phiên này.</div>`;
+          logsEl.innerHTML = `<div class="empty-inline">${escapeHtml(t("pcLogsEmpty"))}</div>`;
         } else {
           logsEl.innerHTML = logs.map((l) => `
             <div class="log-item ${escapeHtml(l.kind)}">
@@ -569,7 +579,7 @@
       document.getElementById("peerCount").textContent = String(peers.length);
       const el = document.getElementById("peersList");
       if (!peers.length) {
-        el.innerHTML = `<div class="empty-inline">Chưa thấy máy tính Send2All nào khác đang mở trong cùng Wi-Fi.<br />Hãy cài & mở Send2All trên máy tính khác rồi bấm <strong>Quét mạng Wi-Fi</strong>.</div>`;
+        el.innerHTML = `<div class="empty-inline">${escapeHtml(t("pcPeersEmpty"))}</div>`;
         return;
       }
       el.innerHTML = peers.map((p) => `
@@ -579,15 +589,15 @@
               <span class="dot online"></span>
               ${escapeHtml(p.device_name)}
               ${p.node_id ? `<span class="pill pill-navy">#${escapeHtml(p.node_id)}</span>` : ""}
-              <span class="pill pill-navy">v${escapeHtml(p.version || "2.2")}</span>
-              ${p.pin_enabled ? `<span class="pill pill-warn">Có PIN</span>` : `<span class="pill pill-ok">Không PIN</span>`}
+              <span class="pill pill-navy">v${escapeHtml(p.version || "2.3")}</span>
+              ${p.pin_enabled ? `<span class="pill pill-warn">${escapeHtml(t("hasPin"))}</span>` : `<span class="pill pill-ok">${escapeHtml(t("noPin"))}</span>`}
             </div>
             <div class="device-meta">
               ${escapeHtml(p.os || "PC")} • IP: ${escapeHtml(p.ip)}:${p.port}
             </div>
           </div>
           <a href="${escapeHtml(p.url)}" target="_blank" class="btn btn-gold btn-sm" style="text-decoration:none;">
-            Gửi / Mở kho
+            ${escapeHtml(t("pcPeersOpen"))}
           </a>
         </div>
       `).join("");
@@ -596,7 +606,7 @@
     async function scanLanPeers() {
       const btn = document.getElementById("btnScanLan");
       btn.disabled = true;
-      btn.textContent = "Đang quét...";
+      btn.textContent = t("pcPeersScanning");
       try {
         const res = await fetch("/api/peers/scan", { method: "POST" });
         const data = await res.json();
@@ -604,25 +614,45 @@
           renderPeers(data.peers || []);
           showToast(
             data.peers && data.peers.length
-              ? `Tìm thấy ${data.peers.length} máy Send2All trong mạng Wi-Fi`
-              : "Đã quét xong: chưa có máy Send2All nào khác đang bật"
+              ? t("pcPeersFound", { n: data.peers.length })
+              : t("pcPeersNone")
           );
         }
       } catch (_) {
-        showToast("Lỗi quét mạng Wi-Fi");
+        showToast("LAN scan error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Quét mạng Wi-Fi";
+        btn.textContent = t("pcPeersScan");
+      }
+    }
+
+    async function checkUpdate() {
+      try {
+        const res = await fetch("/api/admin/check-update", { cache: "no-store" });
+        const d = await res.json();
+        if (!d.ok) {
+          showToast(t("pcUpdateCheckFail"));
+          return;
+        }
+        if (d.has_update) {
+          if (confirm(t("pcNewVersion", { v: d.latest_version }))) {
+            window.open(d.release_url, "_blank");
+          }
+        } else {
+          showToast(t("pcUpToDate", { v: d.current_version }));
+        }
+      } catch (_) {
+        showToast(t("pcUpdateCheckFail"));
       }
     }
 
     async function shutdownHub() {
-      if (!confirm("Bạn có chắc muốn tắt hoàn toàn máy chủ Send2All trên PC này không?")) return;
+      if (!confirm(t("pcShutdownConfirm"))) return;
       try {
         await fetch("/api/admin/shutdown", { method: "POST" });
         document.getElementById("pcDot").className = "dot offline";
-        document.getElementById("pcStatusText").textContent = "OFFLINE — Đã tắt Send2All Hub";
-        showToast("Đã tắt Send2All Hub. Bạn có thể đóng tab này.");
+        document.getElementById("pcStatusText").textContent = t("pcServerStopped");
+        showToast(t("pcShutdownDone"));
       } catch (_) {}
     }
 
@@ -667,6 +697,13 @@
     }
 
     document.getElementById("inputSaveDir").addEventListener("input", updatePathPreview);
+
+    window.Send2AllI18n.mountSelect(document.getElementById("pcLangSelect"), () => {
+      updatePathPreview();
+      onTogglePinUi();
+      refreshState();
+    });
+    window.Send2AllI18n.applyDom();
 
     refreshState();
     setInterval(refreshState, 3000);
